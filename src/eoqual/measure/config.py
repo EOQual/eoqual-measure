@@ -6,7 +6,10 @@ la cible (mire, bord choisi, champ uniforme, source ponctuelle) ou le
 protocole est connu, et le résultat est une grandeur physique du système
 d'imagerie (FTM, variance de bruit, gain...), pas un score de qualité.
 Les indicateurs sans référence calculés sur scène quelconque relèvent
-d'``eoqual-metrics``.
+d'``eoqual-metrics``. Deux familles font exception, car ce sont des modèles
+et non des mesures : ``budget`` (bilan de MTF prédit) et ``quality``
+(indicateurs globaux calculés à partir de grandeurs physiques). Elles sont
+décrites dans ``docs/technique/bilan-ftm/``.
 
 Chaque entrée décrit : la famille, le statut (``"available"`` ou
 ``"planned"``), l'entrée attendue, les grandeurs produites, le point
@@ -201,6 +204,24 @@ MEASURES_CONFIGS: OrderedDict = OrderedDict(
             "entry": "eoqual.measure.psf:measure_psf",
             "builds_on": [],
             "reference": "Mahajan (1982), JOSA 72(9), 1258-1266 ; Born & Wolf, Principles of Optics",
+        },
+        "mtf_budget": {
+            "family": "budget",
+            "status": "available",
+            "input": "Configuration JSONC : MTF statique (cartes de champ), vitesses de désynchronisation, dérive de pointage, microvibrations, Ti(SZA), SNR(SZA), domaines d'attitude",
+            "outputs": "MTF système garantie par bande et par axe (pire cas analytique et borne Monte-Carlo, avec et sans marge), non-uniformité, FoM MTF × SNR, balayages en SZA, cartes SZA × dépointage",
+            "entry": "eoqual.measure.budget:BudgetEngine",
+            "builds_on": [],
+            "reference": "Holst, Electro-Optical Imaging System Performance ; Boreman (2001), SPIE TT52 ; Hadar et al. (1992), Opt. Eng. 31(3)",
+        },
+        "image_quality_indicators": {
+            "family": "quality",
+            "status": "available",
+            "input": "FTO (fonction), GSD, SNR ; ou MTF et SNR à la fréquence d'étude",
+            "outputs": "FoM MTF × SNR, ratio aux exigences, Q, ESF et RER, H et G, NIIRS (GIQE 4 et 5), densité d'information (bits/pixel)",
+            "entry": "eoqual.measure.quality:giqe5",
+            "builds_on": ["mtf_slanted_edge"],
+            "reference": "Leachtenauer et al. (1997), Appl. Opt. 36(32) ; Harrington et al. (2015), NGA ; Huck et al. (1985), JOSA A 2(10) ; Fiete (1999), Opt. Eng. 38(7)",
         },
     }
 )

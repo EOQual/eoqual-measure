@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470">
+<rect width="100%" height="100%" fill="#fcfcfb"/>
+<text x="20.0" y="28.0" font-size="16" fill="#0b0b0b" text-anchor="start" font-weight="bold" font-family="Helvetica, Arial, sans-serif">Ce que produisent les tirages : une distribution par acquisition, résumée par une borne</text>
+<text x="20.0" y="48.0" font-size="12" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">4000 tirages de la dérive de pointage, désynchronisation fixée ; valeurs illustratives</text>
+<text x="80.0" y="74.0" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="bold" font-family="Helvetica, Arial, sans-serif">MTF « 99 % des pixels » de l'acquisition</text>
+<line x1="80.0" y1="200.0" x2="640.0" y2="200.0" stroke="#52514e" stroke-width="1.0"/>
+<rect x="128.0" y="163.6" width="8.5" height="36.4" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="137.4" y="148.5" width="8.5" height="51.5" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="146.9" y="124.9" width="8.5" height="75.1" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="156.4" y="118.5" width="8.5" height="81.5" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="165.9" y="114.3" width="8.5" height="85.7" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="175.4" y="104.2" width="8.5" height="95.8" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="184.9" y="95.4" width="8.5" height="104.6" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="194.4" y="90.9" width="8.5" height="109.1" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="203.9" y="97.3" width="8.5" height="102.7" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="213.4" y="112.7" width="8.5" height="87.3" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="222.9" y="120.4" width="8.5" height="79.6" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="232.4" y="136.3" width="8.5" height="63.7" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="241.9" y="155.7" width="8.5" height="44.3" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="251.3" y="171.6" width="8.5" height="28.4" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="260.8" y="195.0" width="8.5" height="5.0" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="270.3" y="198.4" width="8.5" height="1.6" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="279.8" y="199.2" width="8.5" height="0.8" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="289.3" y="198.7" width="8.5" height="1.3" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="298.8" y="199.5" width="8.5" height="0.5" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="308.3" y="199.2" width="8.5" height="0.8" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="317.8" y="198.4" width="8.5" height="1.6" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="327.3" y="198.9" width="8.5" height="1.1" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="336.8" y="199.2" width="8.5" height="0.8" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="346.3" y="198.9" width="8.5" height="1.1" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="355.8" y="199.7" width="8.5" height="0.3" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="384.2" y="199.2" width="8.5" height="0.8" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<rect x="403.2" y="199.7" width="8.5" height="0.3" rx="1" fill="#2a78d6" stroke="none" fill-opacity="1.0"/>
+<line x1="133.6" y1="200.0" x2="133.6" y2="84.0" stroke="#0b0b0b" stroke-width="2" stroke-dasharray="6 3"/>
+<line x1="133.1" y1="200.0" x2="133.1" y2="84.0" stroke="#eb6834" stroke-width="2" stroke-dasharray="2 3"/>
+<text x="660.0" y="120.0" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">borne 99 % des tirages : 0.9559</text>
+<text x="660.0" y="140.0" font-size="12" fill="#eb6834" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">pire cas analytique : 0.9558</text>
+<text x="660.0" y="160.0" font-size="12" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">médiane : 0.9604</text>
+<text x="80.0" y="249.0" font-size="13" fill="#0b0b0b" text-anchor="start" font-weight="bold" font-family="Helvetica, Arial, sans-serif">MTF moyenne du champ de l'acquisition</text>
+<line x1="80.0" y1="375.0" x2="640.0" y2="375.0" stroke="#52514e" stroke-width="1.0"/>
+<rect x="469.7" y="372.8" width="8.5" height="2.2" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="479.1" y="347.9" width="8.5" height="27.1" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="488.6" y="339.1" width="8.5" height="35.9" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="498.1" y="327.5" width="8.5" height="47.5" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="507.6" y="299.2" width="8.5" height="75.8" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="517.1" y="265.9" width="8.5" height="109.1" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="526.6" y="285.2" width="8.5" height="89.8" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="536.1" y="296.0" width="8.5" height="79.0" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="545.6" y="281.8" width="8.5" height="93.2" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="555.1" y="289.3" width="8.5" height="85.7" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="564.6" y="308.0" width="8.5" height="67.0" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="574.1" y="348.1" width="8.5" height="26.9" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="583.6" y="371.3" width="8.5" height="3.7" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="593.0" y="371.6" width="8.5" height="3.4" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="602.5" y="373.3" width="8.5" height="1.7" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<rect x="612.0" y="374.6" width="8.5" height="0.4" rx="1" fill="#1baf7a" stroke="none" fill-opacity="1.0"/>
+<line x1="481.6" y1="375.0" x2="481.6" y2="259.0" stroke="#0b0b0b" stroke-width="2" stroke-dasharray="6 3"/>
+<line x1="133.1" y1="375.0" x2="133.1" y2="259.0" stroke="#eb6834" stroke-width="2" stroke-dasharray="2 3"/>
+<text x="660.0" y="295.0" font-size="12" fill="#0b0b0b" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">borne 99 % des tirages : 0.9821</text>
+<text x="660.0" y="315.0" font-size="12" fill="#eb6834" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">pire cas analytique : 0.9558</text>
+<text x="660.0" y="335.0" font-size="12" fill="#52514e" text-anchor="start" font-weight="normal" font-family="Helvetica, Arial, sans-serif">médiane : 0.9861</text>
+<text x="80.0" y="393.0" font-size="11" fill="#52514e" text-anchor="middle" font-weight="normal" font-family="Helvetica, Arial, sans-serif">0.952</text>
+<text x="192.0" y="393.0" font-size="11" fill="#52514e" text-anchor="middle" font-weight="normal" font-family="Helvetica, Arial, sans-serif">0.960</text>
+<text x="304.0" y="393.0" font-size="11" fill="#52514e" text-anchor="middle" font-weight="normal" font-family="Helvetica, Arial, sans-serif">0.969</text>
+<text x="416.0" y="393.0" font-size="11" fill="#52514e" text-anchor="middle" font-weight="normal" font-family="Helvetica, Arial, sans-serif">0.977</text>
+<text x="528.0" y="393.0" font-size="11" fill="#52514e" text-anchor="middle" font-weight="normal" font-family="Helvetica, Arial, sans-serif">0.986</text>
+<text x="640.0" y="393.0" font-size="11" fill="#52514e" text-anchor="middle" font-weight="normal" font-family="Helvetica, Arial, sans-serif">0.994</text>
+<text x="360.0" y="415.0" font-size="12" fill="#52514e" text-anchor="middle" font-weight="normal" font-family="Helvetica, Arial, sans-serif">MTF</text>
+</svg>

@@ -14,7 +14,10 @@ Mesures physiques **contrôlées** de la qualité image d'un système
 d'observation de la Terre : la cible (mire, bord choisi, champ uniforme,
 source ponctuelle) ou le protocole est connu, et le résultat est une
 grandeur physique du système — FTM, variance de bruit, gain — et non un
-score de qualité.
+score de qualité. Le paquet fournit aussi deux **modèles** qui exploitent
+ces grandeurs : un bilan de MTF d'imageur matriciel (`budget`) et des
+indicateurs globaux de qualité image (`quality` : GIQE 4 et 5, figure de
+mérite MTF × SNR, densité d'information).
 
 Voir les **[documents techniques](docs/technique/index.md)** pour le
 détail de chaque mesure (principe, mise en œuvre, validation, limites,
@@ -53,7 +56,7 @@ programmatique.
 
 | Extra | Ajoute | Pour |
 |---|---|---|
-| `plot` | plotly | Visualisations HTML interactives, CLI `eoqual-measure-mtf`, `SyntheticSlantedEdge.plot` |
+| `plot` | plotly | Visualisations HTML interactives, CLI `eoqual-measure-mtf`, figures de `eoqual-measure-budget`, `SyntheticSlantedEdge.plot` |
 | `study` | plotly, pandas | Études de sensibilité (`mtf.slanted_edge.sensitivity`, `examples/mtf_sensitivity_study.py`) |
 
 ```bash
@@ -112,6 +115,23 @@ eoqual-measure-mtf mire_H.png mire_V.png --zone-labels H V
 eoqual-measure-mtf mire_raw.tiff --image-format bayer --bayer-pattern GRBG   # + aberration chromatique latérale
 ```
 
+Bilan de MTF prédit et indicateurs globaux de qualité :
+
+```python
+from eoqual.measure.budget import BudgetEngine, load_config, write_fictive_dataset
+eng = BudgetEngine(load_config(write_fictive_dataset("demo")))   # jeu fictif
+eng.point_budget(eng.cfg.study_cases[0])        # MTF garantie, FoM, par bande et axe
+eng.sweep("domaine_A", "S1")                    # en fonction du SZA
+
+from eoqual.measure.quality import giqe5, requirement_ratio
+giqe5(gsd_m=0.5, rer=res.details["rer"], snr=100.0)   # NIIRS prédit
+requirement_ratio(mtf=0.12, snr=150.0, mtf_req=0.07, snr_req=90.0)   # ≥ 1 : deux exigences tenues
+```
+
+```bash
+eoqual-measure-budget demo --out demo && eoqual-measure-budget run --config demo/config.jsonc
+```
+
 Exemples complets dans `examples/` : intercomparaison des estimateurs de
 bruit (validation synthétique ou images réelles, mode Bayer), étude de
 sensibilité MTF, génération de mires synthétiques, études de domaine de
@@ -119,7 +139,8 @@ validité des mesures radiométriques (`pushbroom_texture_bias_study.py`,
 `structured_noise_detection_study.py`, `variogram_study.py`), figures du
 chapitre sur le variogramme (`variogram_figures.py`), plan de tests sur
 données réelles et notebook d'exemple sur une orthophotographie
-(`real_scene_variogram.ipynb`, image hors du projet).
+(`real_scene_variogram.ipynb`, image hors du projet), figures du bilan de
+MTF (`budget_figures.py`).
 
 ## Catalogue des mesures
 
@@ -145,13 +166,17 @@ données réelles et notebook d'exemple sur une orthophotographie
 | `structured_noise` | ✅ | `eoqual.measure.noise.find_structured_noise` | Motifs périodiques (fixes / temporels), bruit de ligne et de colonne | Seuils Gamma par région, bornés sur les axes |
 | `cnr_target` | ✅ | `eoqual.measure.contrast.measure_cnr` | Contraste sur bruit sur mire | Plages d'Otsu érodées ou fournies |
 | `strehl_encircled_energy` | ✅ | `eoqual.measure.psf.measure_psf` | Rapport de Strehl, énergie encerclée EE(r), r50, r80, EE au premier anneau noir | Fond par couronne, centroïde, recentrage sous-pixel (Fourier), référence d'Airy traitée comme la PSF |
+| `mtf_budget` (modèle) | ✅ | `eoqual.measure.budget.BudgetEngine` | MTF système garantie par bande et axe (pire cas et borne Monte-Carlo, avec et sans marge), non-uniformité, FoM, balayages en SZA, cartes SZA × dépointage | Cascade de MTF statique × filé × gigue, Monte-Carlo de la dérive de pointage à nombres aléatoires communs, quantiles de rang, domaines d'attitude |
+| `image_quality_indicators` (modèle) | ✅ | `eoqual.measure.quality` | FoM, ratio aux exigences, Q, ESF/RER depuis l'OTF, H et G, NIIRS (GIQE 4 et 5), densité d'information | Formes closes de la GIQE 4 et 5, densité d'information de Huck et al. avec repliement |
 
 Les mesures sont déclarées dans `config.py::MEASURES_CONFIGS` avec leur
 emplacement et leur contrat ; une mesure prévue (🔜) y figure avant d'être
 implémentée, pour que son ajout ne demande aucune réorganisation. Les
 mesures radiométriques sont décrites dans `docs/technique/radiometrie/`
 (tableau de synthèse par type de capteur, matriciel, push broom ou whisk
-broom), et leur simulateur dans `docs/technique/simulateur/index.md`.
+broom), et leur simulateur dans `docs/technique/simulateur/index.md`. Le
+bilan de MTF et les indicateurs globaux sont décrits dans
+`docs/technique/bilan-ftm/`.
 
 ## Architecture
 
@@ -173,7 +198,11 @@ src/eoqual/measure/
 │                        PRNU, linéarité, défauts, RTS, convertisseur,
 │                        push broom, SNR, bruit spatial et d'égalisation
 ├── contrast/            measure_cnr(), CNRResult
-└── psf/                 measure_psf(), PSFMeasurement
+├── psf/                 measure_psf(), PSFMeasurement
+├── budget/              bilan de MTF : BudgetEngine, load_config,
+│                        write_fictive_dataset, cli (eoqual-measure-budget)
+└── quality/             indicateurs globaux : FoM, GIQE 4 et 5, RER depuis
+                         l'OTF, densité d'information, Q
 ```
 
 Principes :

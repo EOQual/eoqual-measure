@@ -1,0 +1,196 @@
+// =============================================================================
+// Bilan de MTF — fichier de configuration d'exemple
+// =============================================================================
+// Toutes les valeurs de ce fichier et tous les fichiers de données du dossier
+// sont FICTIFS : ils ont des ordres de grandeur réalistes mais ne décrivent
+// aucun instrument réel. Ce fichier et les données sont écrits par
+// eoqual.measure.budget.write_fictive_dataset (générateur à graine fixe),
+// ou par la commande « eoqual-measure-budget demo --out <dossier> ».
+//
+// Format : JSON avec commentaires (// et /* */) et virgules finales tolérées.
+//
+// Conventions générales
+// ---------------------
+// * Axes : "ACT" = perpendiculaire à la trace (colonnes de la matrice),
+//          "ALT" = le long de la trace (lignes de la matrice, ordre de lecture).
+//   Toute grandeur « par axe » est un objet {"ACT": ..., "ALT": ...}.
+// * Carte de champ : tableau [ligne, colonne], coordonnées normalisées 0 → 1.
+// * Fréquences spatiales en cycles/pixel (Nyquist = 0.5).
+// * Longueurs de filé et amplitudes de vibration en pixels de la bande.
+// * Vitesses : désynchronisation en px/ms, dérive de pointage en px/s.
+// * Angles en degrés, temps d'intégration en ms.
+// =============================================================================
+{
+  // Chemins relatifs à ce fichier.
+  "paths": {
+    // Un fichier par bande et par axe : <bande>_<axe>.csv (ex. B1_ACT.csv).
+    // Matrice CSV sans en-tête, lignes '#' ignorées, [ligne, colonne].
+    // MTF statique (optique + détecteur) à la fréquence d'étude de la bande.
+    // Grille quelconque : rééchantillonnée bilinéairement sur la grille de
+    // champ des désynchronisations.
+    "static_mtf_dir": "static_mtf",
+
+    // NPZ : pitch_deg (P), roll_deg (Q), latitude_deg (L),
+    // rate_act et rate_alt de forme (L, P, Q, lignes, colonnes), en px/ms.
+    // La grille d'attitude (P, Q) est la grille du Monte-Carlo ; la grille de
+    // champ (lignes, colonnes) est celle de tout le calcul.
+    "desync": "desync.npz",
+
+    // CSV : en-tête "sza_deg,<bande>,..." ; SNR au temps d'intégration
+    // nominal (non plafonné).
+    "snr_table": "snr_vs_sza.csv",
+
+    // CSV : en-tête "sza_deg,<bande>,..." ; temps d'intégration nominal (ms)
+    // demandé par la radiométrie, interpolé linéairement en SZA.
+    "ti_table": "ti_vs_sza.csv",
+
+    // NPZ : sza_deg (S), pitch_deg, roll_deg, counts (S, P, Q). Nombre
+    // d'acquisitions par cellule d'attitude. Utilisé seulement si
+    // statistics.domain_reduction = "weighted_quantile". null si absent.
+    "occurrence": "occurrence.npz"
+  },
+
+  "detector": {
+    // Durée de lecture de la matrice : la ligne i est lue à
+    // t_i = i / (n_lignes - 1) * readout_time_ms. La dérive de pointage est
+    // échantillonnée à ces instants.
+    "readout_time_ms": 120.0
+  },
+
+  // ---------------------------------------------------------------------------
+  // Bandes spectrales
+  // ---------------------------------------------------------------------------
+  // scale                : fréquence d'étude en cycles/pixel, utilisée pour
+  //                        tous les modèles de la bande.
+  // ti_limit_ms          : plafond du temps d'intégration. Au-delà,
+  //                        Ti_eff = ti_limit_ms et le SNR est multiplié par
+  //                        sqrt(Ti_eff / Ti_nominal).
+  // static_reference_min : la carte statique est mise à l'échelle pour que son
+  //                        minimum vaille cette valeur (forme simulée, niveau
+  //                        imposé). null = pas de mise à l'échelle.
+  // degradation          : facteurs multiplicatifs nommés, appliqués à la carte
+  //                        mise à l'échelle.
+  "bands": {
+    "B1": {"scale": 0.5, "ti_limit_ms": 7.5,
+           "static_reference_min": {"ACT": 0.215, "ALT": 0.212},
+           "degradation": {"contributeur_1": {"ACT": 0.985, "ALT": 0.990},
+                           "contributeur_2": {"ACT": 0.995, "ALT": 0.995}}},
+    "B2": {"scale": 0.5, "ti_limit_ms": 7.5,
+           "static_reference_min": {"ACT": 0.240, "ALT": 0.236},
+           "degradation": {"contributeur_1": {"ACT": 0.980, "ALT": 0.985},
+                           "contributeur_2": {"ACT": 0.995, "ALT": 0.995}}},
+    "B3": {"scale": 0.5, "ti_limit_ms": 7.5,
+           "static_reference_min": {"ACT": 0.255, "ALT": 0.250},
+           "degradation": {"contributeur_1": {"ACT": 0.975, "ALT": 0.980},
+                           "contributeur_2": {"ACT": 0.995, "ALT": 0.995}}},
+    "B4": {"scale": 0.5, "ti_limit_ms": 8.5,
+           "static_reference_min": {"ACT": 0.232, "ALT": 0.228},
+           "degradation": {"contributeur_2": {"ACT": 0.995, "ALT": 0.995}}}
+  },
+
+  // ---------------------------------------------------------------------------
+  // Dérive de pointage
+  // ---------------------------------------------------------------------------
+  // Par axe, le filé dû à la dérive sur la ligne i vaut
+  //   R * Ti * sin(2 pi f t_i + phi),
+  // f tiré uniformément dans perturbation_frequency_hz[axe] = [min, max],
+  // phi tiré uniformément dans [0, 2 pi[ à chaque réalisation Monte-Carlo.
+  // R (px/s) est donné par scénario sous forme de table en fonction du SZA,
+  // interpolée linéairement (valeur constante hors de la table).
+  "pointing": {
+    "perturbation_frequency_hz": {"ACT": [6.0, 14.0], "ALT": [7.0, 12.0]},
+    "scenarios": {
+      "S1": {"rpe_px_per_s": {"sza_deg": [0.0, 40.0, 80.0],
+                              "ACT": [46.0, 42.0, 33.0],
+                              "ALT": [54.0, 50.0, 40.0]}},
+      "S2": {"rpe_px_per_s": {"sza_deg": [0.0, 40.0, 80.0],
+                              "ACT": [34.0, 31.0, 24.0],
+                              "ALT": [41.0, 38.0, 30.0]}}
+    }
+  },
+
+  // ---------------------------------------------------------------------------
+  // Microvibrations, par scénario : "default" pour toutes les bandes, et
+  // éventuellement une entrée par bande pour la remplacer.
+  // ---------------------------------------------------------------------------
+  // hf_sigma_px     : gigue haute fréquence, écart-type ; facteur
+  //                   exp(-2 pi^2 sigma^2 f^2).
+  // lf_amplitude_px : basse fréquence, ajoutée au filé dans le sens du
+  //                   déplacement existant.
+  "microvibrations": {
+    "S1": {"default": {"hf_sigma_px": {"ACT": 0.08, "ALT": 0.09}, "lf_amplitude_px": {"ACT": 0.06, "ALT": 0.07}},
+           "B4":      {"hf_sigma_px": {"ACT": 0.09, "ALT": 0.10}, "lf_amplitude_px": {"ACT": 0.06, "ALT": 0.07}}},
+    "S2": {"default": {"hf_sigma_px": {"ACT": 0.06, "ALT": 0.065}, "lf_amplitude_px": {"ACT": 0.04, "ALT": 0.05}}}
+  },
+
+  // ---------------------------------------------------------------------------
+  // Attitudes et domaines d'utilisation
+  // ---------------------------------------------------------------------------
+  // Les résultats Monte-Carlo (grille d'attitude du fichier desync) sont
+  // interpolés bilinéairement sur une grille fine de pas fine_step_deg,
+  // sur laquelle les domaines sont évalués.
+  "attitude": {"fine_step_deg": 0.4},
+
+  // Domaines (masques sur la grille fine tangage x roulis) :
+  //   "cone"  : dépointage arccos(cos p * cos r) <= max_depointing_deg.
+  //   "disks" : union de disques dans le plan (tangage, roulis projeté),
+  //             roulis projeté r' = arctan(tan r / cos p), centres donnés en
+  //             [tangage, roulis projeté], rayon radius_deg ; puis
+  //             |roulis| <= roll_abs_max_deg (optionnel).
+  "domains": {
+    "domaine_A": {"type": "cone", "max_depointing_deg": 27.0},
+    "domaine_B": {"type": "disks", "centers_deg": [[-18.0, 0.0], [18.0, 0.0]],
+                  "radius_deg": 9.0, "roll_abs_max_deg": 7.0}
+  },
+
+  // ---------------------------------------------------------------------------
+  // Statistiques
+  // ---------------------------------------------------------------------------
+  // Les bornes sont des quantiles de rang (statistiques d'ordre) :
+  // « borne basse à c » = plus grande valeur v telle qu'au moins une fraction
+  // c des échantillons soit >= v. c = 1 donne le minimum.
+  //   field        : sur les pixels du champ, pour chaque réalisation ;
+  //   realisations : sur les tirages Monte-Carlo ;
+  //   latitude     : sur les latitudes du fichier desync.
+  // n_realisations : nombre de tirages (dérive de pointage). seed : graine ;
+  //   les mêmes tirages servent à toutes les attitudes, latitudes et SZA
+  //   (nombres aléatoires communs : courbes lisses et reproductibles).
+  // domain_reduction :
+  //   "min"               : pire attitude du domaine ;
+  //   "weighted_quantile" : borne basse à domain_confidence, chaque attitude
+  //                         pondérée par son nombre d'occurrences (paths.occurrence).
+  "statistics": {
+    "confidence": {"field": 0.99, "realisations": 0.99, "latitude": 0.99},
+    "n_realisations": 400,
+    "seed": 12345,
+    "domain_reduction": "min",
+    "domain_confidence": 0.99
+  },
+
+  // Marge forfaitaire : facteur (1 - margin) sur les MTF système finales. Les
+  // sorties donnent les valeurs avec et sans marge.
+  "margin": 0.04,
+
+  // Seuils optionnels, uniquement pour les tracés (lignes et contours
+  // d'exigence). Valeurs fictives.
+  "requirements": {"mtf_min": 0.15, "fom_min": 15.0},
+
+  // Bilans ponctuels : un tableau complet par cas (toutes bandes, deux axes).
+  "study_cases": [
+    {"name": "cas_1", "domain": "domaine_A", "sza_deg": 66.0, "scenario": "S1"},
+    {"name": "cas_2", "domain": "domaine_B", "sza_deg": 42.0, "scenario": "S2"}
+  ],
+
+  // Balayages en SZA (courbes MTF / FoM) et cartes SZA x dépointage.
+  // Le Monte-Carlo est calculé tous les mc_step_deg (Ti et dérive exacts à
+  // chaque nœud), puis interpolé linéairement sur la grille sza_deg.
+  "sweep": {
+    "sza_deg": {"start": 0.0, "stop": 80.0, "step": 1.0},
+    "mc_step_deg": 4.0,
+    "domains": ["domaine_A", "domaine_B"],
+    "scenarios": ["S1", "S2"]
+  },
+
+  // Dossier de sortie, relatif à ce fichier.
+  "output": {"dir": "sorties"}
+}

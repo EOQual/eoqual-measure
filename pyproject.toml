@@ -2,7 +2,7 @@
 
 [tool.poetry]
 name = "eoqual-measure"
-version = "0.5.0"
+version = "0.6.0"
 description = "Controlled physical image quality measurements for Earth observation imaging systems"
 authors = ["Olivier Amram <olivier.amram@free.fr>"]
 maintainers = [
@@ -11,7 +11,7 @@ maintainers = [
 repository = "https://github.com/EOQual/eoqual-measure.git"
 readme = "README.md"
 license = "MIT"
-keywords = ["mtf", "slanted-edge", "noise", "radiometry", "photon-transfer-curve", "prnu", "image-quality", "earth-observation"]
+keywords = ["mtf", "slanted-edge", "mtf-budget", "giqe", "noise", "radiometry", "photon-transfer-curve", "prnu", "image-quality", "earth-observation"]
 packages = [{include = "eoqual/measure", from = "src"}]
 exclude = [
     "**/__pycache__",
@@ -21,6 +21,8 @@ exclude = [
 [tool.poetry.scripts]
 # Nécessite l'extra "plot" (tracés HTML ; --no-plot pour le texte seul).
 eoqual-measure-mtf = "eoqual.measure.mtf.slanted_edge.cli:main"
+# Bilan de MTF (extra "plot" pour les figures HTML ; --no-plots sinon).
+eoqual-measure-budget = "eoqual.measure.budget.cli:main"
 
 [tool.poetry.dependencies]
 python = ">=3.10,<4.0"

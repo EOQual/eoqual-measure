@@ -28,7 +28,9 @@ bootstrap, aberration chromatique), :mod:`eoqual.measure.noise`,
 :mod:`eoqual.measure.radiometry` (mesures radiométriques),
 :mod:`eoqual.measure.contrast` (contraste sur bruit),
 :mod:`eoqual.measure.synthetic` (mires et capteurs simulés à vérité
-terrain connue). Les
+terrain connue), :mod:`eoqual.measure.budget` (bilan de MTF prédit) et
+:mod:`eoqual.measure.quality` (indicateurs globaux : GIQE, figure de
+mérite, densité d'information). Les
 briques numériques partagées avec les autres modules EOQual viennent
 d'``eoqual-core``.
 
@@ -38,7 +40,7 @@ calcule des indicateurs de qualité, dont certains sans référence sur
 scène quelconque (ex. MTF@Nyquist sur arêtes naturelles).
 """
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 __title__ = "eoqual.measure"
 __description__ = "Controlled physical image quality measurements for Earth observation imaging systems"
 __url__ = "https://github.com/EOQual/eoqual-measure"

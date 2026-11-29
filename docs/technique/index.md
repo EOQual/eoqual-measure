@@ -13,6 +13,7 @@ dans les [notes de version](../changelog.md).
 | [Strehl et énergie encerclée](psf-strehl.md) | Rapport de Strehl et EE(r) sur une source ponctuelle | `eoqual.measure.psf` |
 | [Mesures radiométriques](radiometrie/index.md) | Obscurité, PTC, PRNU, linéarité, défauts, convertisseur, push broom, bruit spatial, NPS, contraste | `eoqual.measure.radiometry`, `noise.spectrum`, `contrast` |
 | [Simulateur de capteur](simulateur/index.md) | Capteurs matriciel, push broom et whisk broom à vérité connue | `eoqual.measure.synthetic` |
+| [Bilan de MTF et indicateurs globaux](bilan-ftm/index.md) | Bilan de MTF prédit d'un imageur matriciel (Monte-Carlo, domaines, SZA), figure de mérite MTF × SNR, GIQE 4 et 5, densité d'information | `eoqual.measure.budget`, `eoqual.measure.quality` |
 
 Les figures sont dans `figures/` ; celles qui accompagnent une étude sont
 produites par un script de `examples/`, cité dans la légende.
@@ -27,4 +28,5 @@ bruit-variogramme/index
 psf-strehl
 radiometrie/index
 simulateur/index
+bilan-ftm/index
 ```

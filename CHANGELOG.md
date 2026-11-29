@@ -2,6 +2,37 @@
 
 ## Version History
 
+0.6.0 (2026-11-29)
+
+:   -   **Nouveau sous-paquet `eoqual.measure.budget`** : bilan de MTF
+        d'un imageur matriciel. MTF système garantie (MTF statique ×
+        désynchronisation × dérive de pointage × microvibrations) par
+        bande et par axe, dans des domaines d'attitude, en fonction du
+        SZA : pire cas analytique et borne Monte-Carlo (nombres aléatoires
+        communs, quantiles de rang), avec et sans marge, non-uniformité,
+        figure de mérite MTF × SNR, balayages en SZA et cartes SZA ×
+        dépointage. Configuration JSONC commentée
+        (`config_exemple.jsonc`), jeu de données fictif à graine fixe
+        (`write_fictive_dataset`), commande `eoqual-measure-budget`
+        (`demo`, `run` ; figures HTML avec l'extra `plot`).
+    -   **Nouveau sous-paquet `eoqual.measure.quality`** : indicateurs
+        globaux de qualité image combinant netteté et bruit. FoM et ratio
+        aux exigences (`requirement_ratio`), Q = λF/p, ESF et RER à partir
+        de l'OTF, dépassement H et gain en bruit G, NIIRS prédit par la
+        GIQE 4 (avertissement hors du domaine de régression) et la GIQE 5,
+        densité d'information de Shannon avec repliement et spectre de
+        scène en loi de puissance.
+    -   Registre : entrées `mtf_budget` (famille `budget`) et
+        `image_quality_indicators` (famille `quality`), signalées comme
+        modèles et non comme mesures.
+    -   Documentation `docs/technique/bilan-ftm/` (principes, modèles,
+        Monte-Carlo, domaines et SZA, utilisation, figure de mérite et
+        alternatives, limites, bibliographie) ; figures produites par
+        `examples/budget_figures.py`.
+    -   Tests `tests/test_budget.py`, `test_budget_units.py`,
+        `test_budget_montecarlo.py` et `test_quality.py` (relations
+        exactes et formes closes, robustes sur 30 graines).
+
 0.5.0 (2026-11-25)
 
 :   -   Document du variogramme découpé par thème dans

@@ -5,8 +5,11 @@
 ### 10.1 Limites connues
 
 - FoM calculée à la seule fréquence d'étude, sans modèle de restauration ni
-  de repliement (§ 9.2). Les indicateurs de `eoqual.measure.quality` ne sont
-  pas branchés sur le bilan (§ 9.5).
+  de repliement (§ 9.2).
+- Indicateurs globaux (§ 9.6) : seule la valeur de l'OTF à la fréquence
+  d'étude vient du bilan, sa forme sur le reste de la bande vient du modèle ;
+  GSD unique par bande, sans variation avec le dépointage ; densité
+  d'information calculée pour les bilans ponctuels seulement.
 - Addition des longueurs de filé : hypothèse conservative (§ 3.4).
 - Dérive représentée par une sinusoïde unique par axe et par réalisation.
 - Pas de propagation d'incertitude sur les paramètres (§ 4.2).
@@ -34,12 +37,20 @@ publiée :
 - formes des domaines (cône, disques en roulis projeté) et règles de
   réduction (§ 6) ;
 - marge forfaitaire unique appliquée au résultat final (introduction) ;
-- spectre de scène en loi de puissance de `power_law_scene_psd` (§ 9.5).
+- spectre de scène en loi de puissance de `power_law_scene_psd` (§ 9.5) ;
+- reconstruction de l'OTF sur toute la bande (§ 9.6) : forme statique
+  pixel × diffraction × gaussienne ajustée, mouvement représenté par un filé
+  uniforme équivalent qui porte aussi la marge ;
+- conversion du SNR du bilan en SNR différentiel de la GIQE par un facteur
+  constant (`giqe_snr_factor`, § 9.6) ;
+- noyau de rehaussement 1-D appliqué séparément sur les deux axes, et
+  $G$ calculé sur le noyau 2-D produit (§ 9.6).
 
 ### 10.3 Pistes
 
-- Brancher les indicateurs de `eoqual.measure.quality` sur le bilan : il
-  faut l'OTF sur toute la bande (le bilan ne calcule aujourd'hui la MTF qu'à
-  la fréquence d'étude), le GSD et un modèle de spectre de scène.
+- GSD fonction du dépointage, cohérent avec l'attitude retenue par la
+  réduction sur le domaine.
+- OTF statique tabulée en fréquence (carte ou courbe), en remplacement du
+  modèle pixel × diffraction × gaussienne quand elle est disponible.
 - Domaine de validité de la GIQE 5 dans `giqe5`, sur le modèle de celui de
   `giqe4`.

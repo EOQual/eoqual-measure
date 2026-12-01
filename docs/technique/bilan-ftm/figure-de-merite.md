@@ -204,19 +204,18 @@ qu'elle ignore.
 
 ### 9.5 Implémentation
 
-Le bilan calcule la FoM (§ 8). Les indicateurs de ce chapitre sont
-implémentés dans `eoqual.measure.quality`, qui ne dépend que de numpy. Ils ne
-sont pas branchés sur le bilan : celui-ci ne calcule la MTF qu'à la fréquence
-d'étude, alors que RER, $H$ et densité d'information demandent l'OTF sur toute
-la bande.
+Les indicateurs de ce chapitre sont implémentés dans `eoqual.measure.quality`,
+qui ne dépend que de numpy. Le bilan les calcule quand sa configuration
+contient une section `quality` (§ 9.6).
 
 | Fonction | Indicateur |
 |---|---|
 | `fom`, `requirement_ratio` | FoM et $\min$ des ratios aux exigences (§ 9.2) |
 | `q_parameter` | $Q = \lambda F/p$ |
+| `pixel_otf`, `diffraction_otf` | OTF d'un pixel carré et d'une pupille circulaire limitée par la diffraction |
 | `esf_from_otf`, `rer_from_otf` | réponse à un bord et RER à partir de l'OTF |
 | `overshoot_h`, `noise_gain`, `kernel_otf` | $H$, $G$ et OTF d'un noyau de rehaussement (GIQE 4) |
-| `giqe4`, `giqe5`, `geometric_mean` | NIIRS prédit par la GIQE 4 et la GIQE 5 |
+| `giqe4`, `giqe5`, `geometric_mean`, `giqe4_domain_violations` | NIIRS prédit par la GIQE 4 et la GIQE 5, domaine de régression de la GIQE 4 |
 | `information_density`, `power_law_scene_psd` | densité d'information, spectre de scène en loi de puissance |
 
 Conventions et choix :
@@ -229,6 +228,11 @@ Conventions et choix :
   $\mathrm{RER} = 2\int_0^\infty \mathrm{OTF}(f)\,\mathrm{sinc}(f)\,df$.
   L'intégrale est tronquée à `f_max` (8 cycles/pixel par défaut), au-delà
   duquel l'OTF doit être négligeable.
+- **OTF de diffraction.** Pupille circulaire sans aberration :
+  $\tfrac{2}{\pi}\big[\arccos\nu - \nu\sqrt{1-\nu^2}\big]$ pour
+  $\nu = |f|/f_c \le 1$, nulle au-delà, avec la coupure
+  $f_c = 1/(\lambda F)$, soit $1/Q$ cycle/pixel [25]. L'OTF du pixel carré à
+  facteur de remplissage 1 est $\mathrm{sinc}(f)$ le long d'un axe [2].
 - **$H$ (GIQE 4).** La réponse au bord est échantillonnée de 1,0 à 3,0 pixels
   du bord, par pas de 0,25 pixel. Si elle croît de façon monotone sur cet
   intervalle, $H$ est sa valeur à 1,25 pixel ; sinon, c'est son maximum
@@ -252,4 +256,69 @@ Conventions et choix :
 Les tests (`tests/test_quality.py`) vérifient les formes closes : ESF et RER
 d'une PSF gaussienne, RER = 1 pour l'intégration pixel seule, densité
 d'information d'une bande blanche sans repliement, constante 4,274 de la
-GIQE 5 en mètres et valeurs de pénalité citées au § 9.3.
+GIQE 5 en mètres et valeurs de pénalité citées au § 9.3. L'OTF de diffraction
+y est comparée à l'autocorrélation numérique d'une pupille en disque de
+200 pixels de rayon (écart borné par la pixellisation du bord, $4/(\pi R)$).
+
+### 9.6 Indicateurs calculés par le bilan
+
+**Reconstruction de l'OTF.** Le bilan ne connaît, par bande et par axe, que
+des MTF à la fréquence d'étude $f_0$ : la MTF statique $S$ et la MTF système
+$M$ (marge incluse), en voie quantile et en voie pire cas (§ 8.4). Les
+indicateurs demandent l'OTF sur toute la bande. Elle est reconstruite, axe
+par axe, par le modèle
+
+$$
+\mathrm{OTF}(f) = \underbrace{\mathrm{sinc}(f)\;D(f, Q)\;
+e^{-2\pi^2\sigma_s^2 f^2}}_{\text{statique}}\;
+\underbrace{\mathrm{sinc}(d_{\mathrm{eq}} f)}_{\text{mouvement}}\;
+\underbrace{e^{-2\pi^2\sigma_{\mathrm{HF}}^2 f^2}}_{\text{gigue HF}}
+$$
+
+où $D$ est l'OTF de diffraction (§ 9.5) et $\sigma_{\mathrm{HF}}$ la gigue du
+bilan (§ 3.2). Deux paramètres sont ajustés à $f_0$ :
+
+- $\sigma_s$, pour que la partie statique vaille $S$ :
+  $\sigma_s^2 = \ln\!\big(\mathrm{sinc}(f_0)D(f_0, Q)/S\big)/(2\pi^2 f_0^2)$.
+  Si $S$ dépasse $\mathrm{sinc}(f_0)D(f_0, Q)$, la valeur de $Q$ est
+  incompatible avec la MTF statique et le calcul s'arrête sur une erreur ;
+- $d_{\mathrm{eq}}$, filé équivalent (§ 3.3) du rapport
+  $M/(S\,e^{-2\pi^2\sigma_{\mathrm{HF}}^2 f_0^2})$, pour que l'OTF vaille
+  exactement $M$ à $f_0$. La marge et l'écart entre le quantile du produit et
+  le produit des quantiles sont ainsi portés par ce filé. Si le rapport
+  dépasse 1, le filé est mis à zéro (`otf_clipped_*`).
+
+En 2-D, la diffraction est radiale et les autres facteurs sont séparables
+(ACT selon $x$, ALT selon $y$) ; le long d'un axe, l'OTF 2-D se réduit à
+l'OTF 1-D de cet axe.
+
+**Indicateurs.** Pour chaque voie (`_q`, `_wc`) :
+
+| Grandeur | Calcul |
+|---|---|
+| `rer_*` | RER de l'OTF modèle, par axe |
+| `rer_mtfc_*`, `h_*` | RER et $H$ après le noyau de rehaussement `mtfc_kernel`, appliqué sur les deux axes (sans noyau : ceux de l'OTF modèle) |
+| `req_ratio_*` | $\min(M/\mathrm{MTF}_{\mathrm{req}},\ \mathrm{SNR}/\mathrm{SNR}_{\mathrm{req}})$, par axe, si `mtf_min` et `snr_min` sont donnés |
+| `niirs_giqe5_*` | GIQE 5 avec le GSD de la bande, la moyenne géométrique des RER des deux axes et le SNR de la GIQE |
+| `niirs_giqe4_*` | GIQE 4 avec les RER et $H$ rehaussés (moyennes géométriques) et $G$ = racine de la somme des carrés du noyau 2-D séparable |
+| `giqe4_in_domain_*`, `q_in_giqe5_domain_*` | domaine de régression de la GIQE 4 ; $1 \le Q \le 2$ supposé par la GIQE 5 [24] |
+| `info_density_bits_per_px_*` | densité d'information de l'OTF 2-D modèle avec le spectre de scène `scene` (bilans ponctuels seulement) |
+
+**SNR de la GIQE.** Le SNR de la GIQE est un SNR **différentiel** : écart de
+signal entre deux plages de réflectance 15 % et 7 %, rapporté au bruit total,
+dans la mise en œuvre de Han et al. [22] de la définition de [13]. Il diffère du SNR du bilan, donné à une luminance de référence. La
+configuration fournit donc le facteur `giqe_snr_factor`, avec
+$\mathrm{SNR}_{\mathrm{GIQE}} = \text{facteur}\times\mathrm{SNR}$. Le ratio aux
+exigences et la densité d'information utilisent le SNR du bilan.
+
+**Quadratures.** L'OTF modèle est nulle au-delà de la coupure $1/Q$ : RER et
+ESF sont intégrés sans troncature sur $[0, 1/Q]$, sur 4001 points (écart inférieur à
+$10^{-6}$ avec 200 001 points, vérifié par les tests). Pour la densité
+d'information, les bandes latérales d'ordre supérieur à $1/Q + 1/2$ sont nulles
+et ne sont pas sommées.
+
+**Ce que les indicateurs ne représentent pas.** La forme de l'OTF entre $0$ et
+$1/Q$ dépend du modèle, seule sa valeur à $f_0$ vient du bilan : deux bilans
+de même MTF à $f_0$ ont les mêmes indicateurs pour un même $Q$. Le GSD est une
+valeur par bande, sans variation avec le dépointage, alors que la MTF retenue
+est celle de la pire attitude du domaine.

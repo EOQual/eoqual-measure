@@ -171,7 +171,8 @@ def test_cli_end_to_end(tmp_path):
     main(["run", "--config", str(conf), "--realisations", "30", "--out", str(out)])
     names = {p.name for p in out.iterdir()}
     assert {"budgets.json", "budget_cas_2.csv", "sweep_domaine_B_S1.csv", "sweep_domaine_B_S1.html",
-            "case_cas_2_attitude.html", "case_cas_2_field.html", "depointing_domaine_A_S2_B4.html", "plotly.min.js"} <= names
+            "case_cas_2_attitude.html", "case_cas_2_field.html", "depointing_domaine_A_S2_B4.html", "plotly.min.js",
+            "quality_domaine_B_S1.html"} <= names
 
 
 def test_cli_without_plots(tmp_path):

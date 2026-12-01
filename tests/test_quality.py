@@ -167,3 +167,36 @@ def test_power_law_psd_normalisation():
     assert total == pytest.approx(0.04, abs=1e-9)
     with pytest.raises(ValueError):
         q.power_law_scene_psd(0.04, 0.05, 2.0)
+
+
+# ------------------------------------------------------------------ OTF élémentaires
+def test_diffraction_otf_matches_pupil_autocorrelation():
+    """L'OTF incohérente est l'autocorrélation normalisée de la pupille (Goodman, ch. 7).
+
+    Disque de rayon R = 200 px : la pixellisation du bord change l'aire de
+    recouvrement d'au plus ~ périmètre × 1 px, soit une erreur relative
+    ≤ 4/(πR) = 6,4e-3, prise comme tolérance.
+    """
+    R, N = 200, 1024
+    y, x = np.mgrid[-N // 2:N // 2, -N // 2:N // 2]
+    pupil = (x**2 + y**2 <= R**2).astype(float)
+    auto = np.real(np.fft.ifft2(np.abs(np.fft.fft2(pupil)) ** 2))
+    auto /= auto[0, 0]
+    shifts = np.arange(0, 2 * R + 1, 10)
+    # décalage s px <-> ν = s / (2R) ; Q = 1 : coupure à 1 cycle/pixel
+    np.testing.assert_allclose(auto[0, shifts], q.diffraction_otf(shifts / (2 * R), 1.0), atol=4 / (np.pi * R))
+
+
+def test_diffraction_otf_cutoff_and_pixel_otf():
+    assert q.diffraction_otf(0.0, 0.8) == pytest.approx(1.0)
+    assert q.diffraction_otf(1.0 / 0.8, 0.8) == pytest.approx(0.0, abs=1e-15)
+    assert q.diffraction_otf(2.0, 0.8) == 0.0
+    assert q.pixel_otf(0.5) == pytest.approx(2.0 / np.pi)
+    with pytest.raises(ValueError):
+        q.diffraction_otf(0.1, 0.0)
+
+
+def test_giqe4_domain_violations():
+    assert q.giqe4_domain_violations(0.5, 0.9, 1.0, 1.0, 50.0) == []
+    out = q.giqe4_domain_violations(5.0, 0.9, 1.0, 1.0, 200.0)
+    assert len(out) == 2 and out[0].startswith("gsd_in") and out[1].startswith("snr")

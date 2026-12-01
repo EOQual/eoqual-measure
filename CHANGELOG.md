@@ -2,6 +2,26 @@
 
 ## Version History
 
+0.7.0 (2026-12-01)
+
+:   -   **Indicateurs globaux branchés sur le bilan de MTF** : section
+        optionnelle `quality` de la configuration (`q`, `gsd_m`,
+        `giqe_snr_factor`, `mtfc_kernel`, `scene`). L'OTF sur toute la
+        bande est reconstruite par bande et par axe (pixel × diffraction
+        de pupille circulaire × gaussienne statique ajustée × filé
+        équivalent × gigue HF), en reproduisant exactement la MTF
+        statique et la MTF système du bilan à la fréquence d'étude. Le
+        bilan ponctuel et le balayage en SZA donnent, en voies quantile
+        et pire cas, RER, RER rehaussé et H, ratio aux exigences
+        (`requirements.snr_min`), NIIRS par la GIQE 4 et la GIQE 5 avec
+        indicateurs de domaine ; le bilan ponctuel donne aussi la densité
+        d'information. Nouvelle figure `quality_<domaine>_<scénario>.html`.
+    -   `eoqual.measure.quality` : `pixel_otf`, `diffraction_otf`
+        (pupille circulaire, Goodman) et `giqe4_domain_violations`.
+    -   Documentation : § 9.6 (indicateurs calculés par le bilan), choix
+        de modélisation et pistes mis à jour ; tests
+        `tests/test_budget_quality.py`.
+
 0.6.0 (2026-11-29)
 
 :   -   **Nouveau sous-paquet `eoqual.measure.budget`** : bilan de MTF

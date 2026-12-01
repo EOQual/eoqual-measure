@@ -52,6 +52,7 @@ def run(args) -> None:
                 report.write_sweep_csv(sw, out / f"sweep_{d}_{s}.csv")
                 if plots:
                     plots.plot_sweep(sw, d, s, cfg.requirements, out / f"sweep_{d}_{s}.html")
+                    plots.plot_quality_sweep(sw, d, s, out / f"quality_{d}_{s}.html")
                     for band in cfg.bands:
                         dm = eng.depointing_map(d, s, band)
                         plots.plot_depointing(dm, d, s, band, cfg.requirements.get("mtf_min"), out / f"depointing_{d}_{s}_{band}.html")

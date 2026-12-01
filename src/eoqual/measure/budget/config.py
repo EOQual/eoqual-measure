@@ -81,6 +81,23 @@ class StudyCase:
 
 
 @dataclass(frozen=True)
+class QualityConfig:
+    """Section ``quality`` (optionnelle) : paramètres des indicateurs globaux branchés sur le bilan.
+
+    ``q`` (Q = λF/p par bande) est obligatoire ; ``gsd_m`` et
+    ``giqe_snr_factor`` activent la GIQE ; ``mtfc_kernel`` (noyau 1-D
+    appliqué sur les deux axes) sert à la GIQE 4 ; ``scene`` (variance,
+    rho0 en cycles/pixel, exposant) active la densité d'information.
+    """
+
+    q: dict[str, float]
+    gsd_m: dict[str, float] = field(default_factory=dict)
+    giqe_snr_factor: float | None = None
+    mtfc_kernel: tuple[float, ...] | None = None
+    scene: tuple[float, float, float] | None = None
+
+
+@dataclass(frozen=True)
 class Config:
     """Configuration complète du bilan."""
 
@@ -107,6 +124,7 @@ class Config:
     sweep_scenarios: tuple[str, ...]
     requirements: dict[str, float] = field(default_factory=dict)
     output_dir: Path | None = None
+    quality: QualityConfig | None = None
     raw: dict[str, Any] = field(default_factory=dict, repr=False)
 
 
@@ -172,6 +190,19 @@ def load_config(path: str | Path) -> Config:
             roll_abs_max_deg=d.get("roll_abs_max_deg"),
         )
 
+    quality = None
+    if raw.get("quality"):
+        qs = raw["quality"]
+        sc = qs.get("scene")
+        k = qs.get("mtfc_kernel")
+        quality = QualityConfig(
+            q={b: float(v) for b, v in qs["q"].items()},
+            gsd_m={b: float(v) for b, v in qs.get("gsd_m", {}).items()},
+            giqe_snr_factor=None if qs.get("giqe_snr_factor") is None else float(qs["giqe_snr_factor"]),
+            mtfc_kernel=None if k is None else tuple(float(x) for x in k),
+            scene=None if sc is None else (float(sc["variance"]), float(sc["rho0_cy_per_px"]), float(sc["exponent"])),
+        )
+
     st = raw["statistics"]
     conf = st["confidence"]
     sw = raw["sweep"]
@@ -201,6 +232,7 @@ def load_config(path: str | Path) -> Config:
         sweep_scenarios=tuple(sw["scenarios"]),
         requirements={k: float(v) for k, v in raw.get("requirements", {}).items()},
         output_dir=(root / raw["output"]["dir"]).resolve() if raw.get("output") else None,
+        quality=quality,
         raw=raw,
     )
     _validate(cfg)
@@ -232,6 +264,26 @@ def _validate(cfg: Config) -> None:
             raise ValueError(f"domaine {d.name} : des disques demandent centers_deg et radius_deg")
         if d.type not in ("cone", "disks"):
             raise ValueError(f"domaine {d.name} : type inconnu {d.type}")
+    if cfg.quality is not None:
+        qc = cfg.quality
+        missing = set(cfg.bands) - set(qc.q)
+        if missing:
+            raise ValueError(f"quality.q : bandes sans Q {sorted(missing)}")
+        if any(v <= 0 for v in qc.q.values()):
+            raise ValueError("quality.q : Q doit être > 0")
+        if qc.gsd_m:
+            if set(cfg.bands) - set(qc.gsd_m):
+                raise ValueError(f"quality.gsd_m : bandes sans GSD {sorted(set(cfg.bands) - set(qc.gsd_m))}")
+            if any(v <= 0 for v in qc.gsd_m.values()):
+                raise ValueError("quality.gsd_m : le GSD doit être > 0")
+            if qc.giqe_snr_factor is None or qc.giqe_snr_factor <= 0:
+                raise ValueError("quality.giqe_snr_factor (> 0) est obligatoire avec gsd_m")
+        if qc.mtfc_kernel is not None:
+            k = np.asarray(qc.mtfc_kernel)
+            if k.size % 2 == 0 or not np.allclose(k, k[::-1]) or not np.isclose(k.sum(), 1.0):
+                raise ValueError("quality.mtfc_kernel : noyau 1-D impair, symétrique, de somme 1")
+        if qc.scene is not None and (qc.scene[0] <= 0 or qc.scene[1] <= 0 or qc.scene[2] <= 2):
+            raise ValueError("quality.scene : variance > 0, rho0_cy_per_px > 0, exponent > 2")
     for c in cfg.study_cases:
         if c.domain not in cfg.domains or c.scenario not in cfg.scenarios:
             raise ValueError(f"cas d'étude {c.name} : domaine ou scénario inconnu")

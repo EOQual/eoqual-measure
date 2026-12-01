@@ -122,6 +122,7 @@ from eoqual.measure.budget import BudgetEngine, load_config, write_fictive_datas
 eng = BudgetEngine(load_config(write_fictive_dataset("demo")))   # jeu fictif
 eng.point_budget(eng.cfg.study_cases[0])        # MTF garantie, FoM, par bande et axe
 eng.sweep("domaine_A", "S1")                    # en fonction du SZA
+# section "quality" de la configuration : RER, NIIRS (GIQE 4 et 5), densité d'information
 
 from eoqual.measure.quality import giqe5, requirement_ratio
 giqe5(gsd_m=0.5, rer=res.details["rer"], snr=100.0)   # NIIRS prédit

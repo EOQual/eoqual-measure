@@ -24,6 +24,7 @@ from .data import DesyncData, Occurrence, SnrTable, StaticMTF, load_static
 from .domains import depointing_deg, domain_mask
 from .models import equivalent_blur, jitter_mtf, motion_mtf
 from .montecarlo import MCResult, MCSettings, simulate
+from .image_quality import band_indicators, fit_axis
 from .integration import IntegrationTime
 from .stats import weighted_lower_quantile
 
@@ -215,9 +216,48 @@ class BudgetEngine:
                 attitude = np.where(self.masks[case.domain], self._apply_margin(sys_fine), np.nan)
                 field = self._apply_margin(self.reduce_field(case.domain, case.sza_deg, sys_mc.field[a]) * hf)
                 maps[a] = {"attitude": attitude, "field": field}
+            if cfg.quality is not None:
+                self._add_quality(band, c, res, snr, st, info_density=True)
             out["bands"][band] = res
             out["maps"][band] = maps
         return out
+
+    # ------------------------------------------------------- indicateurs globaux
+    def _sweep_quality_keys(self) -> list[str]:
+        qc = self.cfg.quality
+        keys = ["rer", "h"]
+        if "mtf_min" in self.cfg.requirements and "snr_min" in self.cfg.requirements:
+            keys.append("req_ratio")
+        if qc.gsd_m:
+            keys += ["niirs_giqe5", "niirs_giqe4"]
+        return keys
+
+    def _add_quality(self, band: str, c: Context, res: dict, snr: float, st: StaticMTF, info_density: bool) -> None:
+        """Ajoute à ``res[axe]`` les indicateurs globaux des voies quantile (``_q``) et pire cas (``_wc``).
+
+        Les grandeurs de bande (NIIRS, densité d'information) sont recopiées
+        sur les deux axes.
+        """
+        cfg = self.cfg
+        q = cfg.quality.q[band]
+        for p in ("q", "wc"):
+            models = {}
+            for a in AXES:
+                static = res[a].get(f"static_{p}")
+                if static is None:
+                    static = st.quantile(a, cfg.conf_field) if p == "q" else st.worst(a)
+                models[a] = fit_axis(static, res[a][f"system_{p}_margin"], c.hf_sigma[a], c.freq, q)
+            ind = band_indicators(cfg.quality, band, c.freq, snr, models,
+                                  {a: res[a][f"system_{p}_margin"] for a in AXES}, cfg.requirements, info_density)
+            for a in AXES:
+                m = models[a]
+                res[a][f"otf_sigma_static_px_{p}"] = m.sigma_static_px
+                res[a][f"otf_blur_equiv_px_{p}"] = m.blur_equiv_px
+                res[a][f"otf_clipped_{p}"] = m.clipped
+                for k, v in ind["axes"][a].items():
+                    res[a][f"{k}_{p}"] = v
+                for k, v in ind["band"].items():
+                    res[a][f"{k}_{p}"] = v
 
     # -------------------------------------------------------------------- balayage
     def mc_nodes(self) -> np.ndarray:
@@ -257,7 +297,10 @@ class BudgetEngine:
         out = {"sza_deg": sza, "bands": {}}
         for band in cfg.bands:
             nodes, q, u = self._sza_stack(band, scenario)
-            res = {a: {k: np.empty(sza.size) for k in ("ti_eff_ms", "system_q_margin", "system_wc_margin", "nonunif_pct", "snr", "fom_q", "fom_wc")} for a in AXES}
+            keys = ["ti_eff_ms", "system_q_margin", "system_wc_margin", "nonunif_pct", "snr", "fom_q", "fom_wc"]
+            if cfg.quality is not None:
+                keys += [f"{k}_{p}" for p in ("q", "wc") for k in self._sweep_quality_keys()]
+            res = {a: {k: np.full(sza.size, np.nan) for k in keys} for a in AXES}
             for i, s in enumerate(sza):
                 c = self.context(band, scenario, s)
                 snr = float(self.snr(band, s)) * c.snr_factor
@@ -275,6 +318,15 @@ class BudgetEngine:
                     r["snr"][i] = snr
                     r["fom_q"][i] = self._apply_margin(sys_q) * snr
                     r["fom_wc"][i] = self._apply_margin(sys_wc) * snr
+                if cfg.quality is not None:
+                    point = {a: {"static_q": self.static[band].quantile(a, cfg.conf_field), "static_wc": self.static[band].worst(a),
+                                 "system_q_margin": res[a]["system_q_margin"][i], "system_wc_margin": res[a]["system_wc_margin"][i],
+                                 "hf_sigma_px": c.hf_sigma[a]} for a in AXES}
+                    self._add_quality(band, c, point, snr, self.static[band], info_density=False)
+                    for a in AXES:
+                        for k in keys:
+                            if k in point[a] and k in res[a]:
+                                res[a][k][i] = point[a][k]
             out["bands"][band] = res
         return out
 

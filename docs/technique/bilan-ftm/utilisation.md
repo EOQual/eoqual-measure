@@ -46,6 +46,12 @@ documente chaque champ ; les chemins de données y sont relatifs au fichier.
 | `ti_vs_sza.csv` | temps d'intégration nominal par bande en fonction du SZA |
 | `occurrence.npz` | occurrences d'acquisition (réduction pondérée du domaine) |
 
+La section optionnelle `quality` active les indicateurs globaux (§ 9.6) :
+`q` (Q par bande, obligatoire), `gsd_m` et `giqe_snr_factor` (GIQE),
+`mtfc_kernel` (noyau de rehaussement de la GIQE 4) et `scene` (spectre de
+scène de la densité d'information). `requirements.snr_min`, avec `mtf_min`,
+donne le ratio aux exigences.
+
 `write_fictive_dataset` écrit un jeu **fictif** mais réaliste, à graine
 fixe : aucune valeur ne décrit un instrument réel. Il sert aux tests, aux
 exemples et aux figures de cette documentation.
@@ -63,6 +69,7 @@ exemples et aux figures de cette documentation.
 | `*_margin` | × $(1-m)$ |
 | `system_nonunif_pct` | borne haute de $u$, puis pire attitude |
 | `snr`, `fom_*` | SNR(SZA) × facteur de limitation ; FoM = MTF avec marge × SNR (§ 9) |
+| `otf_*`, `rer_*`, `h_*`, `req_ratio_*`, `niirs_*`, `info_density_*` | indicateurs globaux, voies quantile et pire cas, si la section `quality` est présente (§ 9.6) |
 
 ### 8.5 Fichiers produits
 
@@ -71,6 +78,9 @@ exemples et aux figures de cette documentation.
 - `case_<cas>_attitude.html` et `case_<cas>_field.html` : MTF dans le
   domaine (tangage × roulis) et dans le champ (pire attitude par point de
   champ) ;
+- `quality_<domaine>_<scénario>.html` : NIIRS (GIQE 5 et 4) et RER par axe en
+  fonction du SZA, si la section `quality` est présente ; les colonnes
+  correspondantes sont dans `sweep_<domaine>_<scénario>.csv` ;
 - `depointing_<domaine>_<scénario>_<bande>.html` : cartes SZA × dépointage.
   Chaque attitude est rangée dans sa propre classe de dépointage, et la
   valeur d'une classe est le minimum sur ses attitudes.

@@ -20,9 +20,9 @@ numéros entre crochets renvoient à la [bibliographie](bibliographie.md).
 | [Monte-Carlo et statistiques](monte-carlo.md) | 4, 5 | Ce qui est tiré, nombres aléatoires communs, nombre de tirages, quantiles de rang |
 | [Domaines et SZA](domaines-sza.md) | 6, 7 | Attitudes, domaines, temps d'intégration |
 | [Utilisation](utilisation.md) | 8 | API, ligne de commande, configuration, données, sorties |
-| [Figure de mérite et alternatives](figure-de-merite.md) | 9 | FoM MTF × SNR, limites, GIQE 4 et 5, densité d'information, Q, `eoqual.measure.quality` |
+| [Figure de mérite et alternatives](figure-de-merite.md) | 9 | FoM MTF × SNR, limites, GIQE 4 et 5, densité d'information, Q, `eoqual.measure.quality`, indicateurs calculés par le bilan |
 | [Limites et pistes](limites.md) | 10 | Limites connues, choix de modélisation, pistes |
-| [Bibliographie](bibliographie.md) | | Références [1] à [24] |
+| [Bibliographie](bibliographie.md) | | Références [1] à [25] |
 
 ```{toctree}
 :hidden:

@@ -79,3 +79,6 @@
     Geoscience and Remote Sensing* 57(11), 9090–9108, 2019,
     doi:10.1109/TGRS.2019.2925813. Hypothèses de la GIQE 5 (pas de
     rehaussement générique, $1 \le Q \le 2$) ; synthèse de Fiete [19].
+25. J. W. Goodman, *Introduction to Fourier Optics*, 4e éd., W. H. Freeman,
+    2017, ch. 7. OTF d'un système limité par la diffraction à pupille
+    circulaire.

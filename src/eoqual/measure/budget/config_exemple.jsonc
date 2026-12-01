@@ -171,9 +171,42 @@
   // sorties donnent les valeurs avec et sans marge.
   "margin": 0.04,
 
-  // Seuils optionnels, uniquement pour les tracés (lignes et contours
-  // d'exigence). Valeurs fictives.
-  "requirements": {"mtf_min": 0.15, "fom_min": 15.0},
+  // Seuils optionnels : lignes et contours d'exigence des tracés ; mtf_min et
+  // snr_min donnent aussi le ratio aux exigences des indicateurs globaux
+  // (min(MTF / mtf_min, SNR / snr_min), section quality). Valeurs fictives.
+  "requirements": {"mtf_min": 0.15, "fom_min": 15.0, "snr_min": 80.0},
+
+  // ---------------------------------------------------------------------------
+  // Indicateurs globaux de qualité image (optionnel ; section absente = pas
+  // d'indicateurs). L'OTF sur toute la bande est reconstruite par un modèle :
+  // pixel carré (sinc) × diffraction d'une pupille circulaire (Q) × gaussienne
+  // statique ajustée sur la MTF statique à la fréquence d'étude × filé
+  // équivalent ajusté sur la MTF système (marge incluse) × gigue HF.
+  // ---------------------------------------------------------------------------
+  // q               : Q = λF/p par bande (λ plus courte longueur d'onde de la
+  //                   bande, F nombre d'ouverture, p pas pixel). Obligatoire.
+  //                   La MTF statique doit rester sous pixel × diffraction à
+  //                   la fréquence d'étude, sinon erreur (Q incompatible).
+  // gsd_m           : GSD par bande (m), pour la GIQE. Optionnel.
+  // giqe_snr_factor : SNR de la GIQE = facteur × SNR du bilan. Le SNR de la
+  //                   GIQE est un SNR différentiel (écart de signal entre
+  //                   réflectances 15 % et 7 %, sur le bruit) ; facteur
+  //                   obligatoire avec gsd_m. Ici ≈ (0,15 - 0,07) / 0,15, en
+  //                   supposant le SNR du bilan donné à 15 % de réflectance et
+  //                   le même bruit.
+  // mtfc_kernel     : noyau 1-D de rehaussement (impair, symétrique, somme 1),
+  //                   appliqué sur les deux axes, pour H, G et le RER de la
+  //                   GIQE 4. Absent : pas de rehaussement (G = 1).
+  // scene           : spectre de scène en loi de puissance
+  //                   variance / (1 + (ρ/rho0)²)^(exponent/2) normalisé, pour
+  //                   la densité d'information (bilans ponctuels seulement).
+  "quality": {
+    "q": {"B1": 0.80, "B2": 0.85, "B3": 0.85, "B4": 0.90},
+    "gsd_m": {"B1": 0.7, "B2": 0.7, "B3": 0.7, "B4": 0.7},
+    "giqe_snr_factor": 0.53,
+    "mtfc_kernel": [-0.15, 1.3, -0.15],
+    "scene": {"variance": 0.04, "rho0_cy_per_px": 0.05, "exponent": 3.0}
+  },
 
   // Bilans ponctuels : un tableau complet par cas (toutes bandes, deux axes).
   "study_cases": [

@@ -92,6 +92,39 @@ def plot_sweep(sweep: dict, domain: str, scenario: str, requirements: dict, path
     return _write(fig, path)
 
 
+def plot_quality_sweep(sweep: dict, domain: str, scenario: str, path: Path) -> Path | None:
+    """Indicateurs globaux en fonction du SZA : NIIRS (GIQE 5 et 4) et RER par axe, une couleur par bande.
+
+    Trait plein : voie quantile ; pointillé : pire cas. Rien n'est écrit si le
+    balayage ne contient pas d'indicateurs.
+    """
+    bands = list(sweep["bands"])
+    first = sweep["bands"][bands[0]]["ACT"]
+    if "rer_q" not in first:
+        return None
+    sza = sweep["sza_deg"]
+    colors = band_colors(bands)
+    panels = []
+    if "niirs_giqe5_q" in first:
+        panels += [("niirs_giqe5", "ACT", "NIIRS GIQE 5"), ("niirs_giqe4", "ACT", "NIIRS GIQE 4")]
+    panels += [("rer", a, f"RER {a}") for a in AXES]
+    fig = make_subplots(rows=1, cols=len(panels), subplot_titles=[t for _, _, t in panels], horizontal_spacing=0.06)
+    for col, (key, a, _) in enumerate(panels, start=1):
+        for b in bands:
+            r = sweep["bands"][b][a]
+            for p, dash in (("q", None), ("wc", "dot")):
+                fig.add_trace(
+                    go.Scatter(x=sza, y=r[f"{key}_{p}"], mode="lines", name=f"{b} — {'quantile' if p == 'q' else 'pire cas'}",
+                               legendgroup=f"{b}-{p}", showlegend=col == 1, line=dict(color=colors[b], width=2, dash=dash),
+                               hovertemplate=f"<b>{b}</b> SZA %{{x:.0f}}°<br>%{{y:.3f}}<extra></extra>"),
+                    row=1, col=col,
+                )
+    fig.update_xaxes(title_text="SZA (°)")
+    _layout(fig, f"Indicateurs globaux vs SZA — domaine {domain}, scénario {scenario}", 480)
+    fig.update_layout(hovermode="x unified", legend=dict(orientation="h", y=-0.25))
+    return _write(fig, path)
+
+
 def _heat_grid(title: str, panels: dict, x, y, xlabel: str, ylabel: str, ztitle: str, path: Path, zrange=None) -> Path:
     """``panels[(ligne, axe)] = tableau 2-D`` ; lignes = bandes, colonnes = axes."""
     rows = list(dict.fromkeys(k[0] for k in panels))

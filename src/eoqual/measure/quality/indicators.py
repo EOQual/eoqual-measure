@@ -44,6 +44,25 @@ def q_parameter(wavelength_m: float, f_number: float, pitch_m: float) -> float:
     return wavelength_m * f_number / pitch_m
 
 
+# ---------------------------------------------------------------- OTF élémentaires
+def pixel_otf(f):
+    """OTF d'un pixel carré à facteur de remplissage 1, le long d'un axe : sinc(f) (f en cycles/pixel)."""
+    return np.sinc(np.asarray(f, dtype=float))
+
+
+def diffraction_otf(f, q: float):
+    """OTF de diffraction d'une pupille circulaire sans aberration (Goodman, ch. 7).
+
+    ``(2/π)[arccos ν − ν √(1 − ν²)]`` pour ``ν = |f| / f_c ≤ 1``, 0 au-delà, avec
+    la coupure f_c = 1/(λF) soit ``1/q`` cycles/pixel pour Q = λF/p.
+    ``f`` est la fréquence radiale en cycles/pixel.
+    """
+    if q <= 0:
+        raise ValueError("q doit être > 0")
+    nu = np.minimum(np.abs(np.asarray(f, dtype=float)) * q, 1.0)
+    return (2.0 / np.pi) * (np.arccos(nu) - nu * np.sqrt(1.0 - nu**2))
+
+
 # ---------------------------------------------------------------- réponse à un bord
 def _freq_grid(f_max: float, n: int) -> np.ndarray:
     if f_max <= 0 or n < 2:
@@ -125,11 +144,11 @@ GIQE4_DOMAIN = {"gsd_in": (3.0, 80.0), "rer": (0.2, 1.3), "h": (0.9, 1.9), "g": 
 GIQE5_COEFFS = (9.57, -3.32, 3.32, -1.9, -2.0, -1.8)
 
 
-def _check_domain(name: str, values: dict[str, float], domain: dict[str, tuple[float, float]]) -> None:
-    out = [f"{k}={v:.3g} hors de [{domain[k][0]}, {domain[k][1]}]" for k, v in values.items()
-           if not domain[k][0] <= v <= domain[k][1]]
-    if out:
-        warnings.warn(f"{name} hors de son domaine de régression : " + " ; ".join(out), stacklevel=3)
+def giqe4_domain_violations(gsd_m: float, rer: float, h: float, g: float, snr: float) -> list[str]:
+    """Grandeurs hors du domaine des données de régression de la GIQE 4 (liste vide si toutes y sont)."""
+    values = {"gsd_in": gsd_m * INCH_PER_METRE, "rer": rer, "h": h, "g": g, "snr": snr}
+    return [f"{k}={v:.3g} hors de [{GIQE4_DOMAIN[k][0]}, {GIQE4_DOMAIN[k][1]}]" for k, v in values.items()
+            if not GIQE4_DOMAIN[k][0] <= v <= GIQE4_DOMAIN[k][1]]
 
 
 def giqe4(gsd_m: float, rer: float, h: float, g: float, snr: float, g_coeff: float = 0.344) -> float:
@@ -145,7 +164,9 @@ def giqe4(gsd_m: float, rer: float, h: float, g: float, snr: float, g_coeff: flo
     if gsd_m <= 0 or rer <= 0 or snr <= 0:
         raise ValueError("gsd, rer et snr doivent être > 0")
     gsd_in = gsd_m * INCH_PER_METRE
-    _check_domain("GIQE 4", {"gsd_in": gsd_in, "rer": rer, "h": h, "g": g, "snr": snr}, GIQE4_DOMAIN)
+    out = giqe4_domain_violations(gsd_m, rer, h, g, snr)
+    if out:
+        warnings.warn("GIQE 4 hors de son domaine de régression : " + " ; ".join(out), stacklevel=2)
     a, b = (3.32, 1.559) if rer >= 0.9 else (3.16, 2.817)
     return 10.251 - a * np.log10(gsd_in) + b * np.log10(rer) - 0.656 * h - g_coeff * g / snr
 

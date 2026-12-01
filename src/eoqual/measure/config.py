@@ -209,9 +209,9 @@ MEASURES_CONFIGS: OrderedDict = OrderedDict(
             "family": "budget",
             "status": "available",
             "input": "Configuration JSONC : MTF statique (cartes de champ), vitesses de désynchronisation, dérive de pointage, microvibrations, Ti(SZA), SNR(SZA), domaines d'attitude",
-            "outputs": "MTF système garantie par bande et par axe (pire cas analytique et borne Monte-Carlo, avec et sans marge), non-uniformité, FoM MTF × SNR, balayages en SZA, cartes SZA × dépointage",
+            "outputs": "MTF système garantie par bande et par axe (pire cas analytique et borne Monte-Carlo, avec et sans marge), non-uniformité, FoM MTF × SNR, balayages en SZA, cartes SZA × dépointage ; option : RER, H, NIIRS (GIQE 4 et 5), densité d'information",
             "entry": "eoqual.measure.budget:BudgetEngine",
-            "builds_on": [],
+            "builds_on": ["image_quality_indicators"],
             "reference": "Holst, Electro-Optical Imaging System Performance ; Boreman (2001), SPIE TT52 ; Hadar et al. (1992), Opt. Eng. 31(3)",
         },
         "image_quality_indicators": {

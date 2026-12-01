@@ -37,10 +37,34 @@ QUANTITIES = [
     ("fom_wc", "FoM pire cas"),
     ("fom_q", "FoM quantile"),
 ]
+# Indicateurs globaux (section quality de la configuration), voies quantile et pire cas.
+QUALITY_QUANTITIES = [
+    (f"{k}_{p}", f"{label} {'quantile' if p == 'q' else 'pire cas'}")
+    for k, label in (
+        ("otf_sigma_static_px", "OTF : σ statique (px)"),
+        ("otf_blur_equiv_px", "OTF : filé équivalent (px)"),
+        ("rer", "RER"),
+        ("rer_mtfc", "RER rehaussé"),
+        ("h", "H (GIQE 4)"),
+        ("req_ratio", "ratio aux exigences"),
+        ("niirs_giqe5", "NIIRS GIQE 5"),
+        ("niirs_giqe4", "NIIRS GIQE 4"),
+        ("info_density_bits_per_px", "densité d'information (bit/px)"),
+    )
+    for p in ("q", "wc")
+]
+
+
+def _present(budget: dict) -> list[tuple[str, str]]:
+    """Grandeurs présentes dans le bilan, dans l'ordre de lecture."""
+    first = next(iter(next(iter(budget["bands"].values())).values()))
+    return [(k, l) for k, l in QUANTITIES + QUALITY_QUANTITIES if k in first]
 
 
 def _fmt(v) -> str:
-    return v if isinstance(v, str) else f"{v:.4g}"
+    if isinstance(v, (str, bool, np.bool_)):
+        return str(v)
+    return f"{v:.4g}"
 
 
 def write_point_budget_csv(budget: dict, path: Path) -> Path:
@@ -51,7 +75,7 @@ def write_point_budget_csv(budget: dict, path: Path) -> Path:
         w = csv.writer(fh)
         w.writerow(["# cas", budget["case"], "domaine", budget["domain"], "scénario", budget["scenario"], "SZA", budget["sza_deg"]])
         w.writerow(["quantité"] + [f"{b}_{a}" for b, a in cols])
-        for key, label in QUANTITIES:
+        for key, label in _present(budget):
             w.writerow([label] + [budget["bands"][b][a][key] for b, a in cols])
     return path
 
@@ -74,7 +98,7 @@ def write_json(budgets: list[dict], path: Path) -> Path:
     def clean(o):
         if isinstance(o, dict):
             return {k: clean(v) for k, v in o.items() if k != "maps"}
-        if isinstance(o, (np.floating, np.integer)):
+        if isinstance(o, (np.floating, np.integer, np.bool_)):
             return o.item()
         return o
 
@@ -87,8 +111,9 @@ def summary(budget: dict) -> str:
     bands = list(budget["bands"])
     cols = [(b, a) for b in bands for a in AXES]
     head = f"Cas {budget['case']} — domaine {budget['domain']}, scénario {budget['scenario']}, SZA {budget['sza_deg']:g}°"
-    width = max(len(l) for _, l in QUANTITIES)
+    rows = _present(budget)
+    width = max(len(l) for _, l in rows)
     lines = [head, "-" * len(head), " " * width + "".join(f"{b + ' ' + a:>11}" for b, a in cols)]
-    for key, label in QUANTITIES:
+    for key, label in rows:
         lines.append(f"{label:<{width}}" + "".join(f"{_fmt(budget['bands'][b][a][key]):>11}" for b, a in cols))
     return "\n".join(lines)

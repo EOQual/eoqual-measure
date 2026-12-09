@@ -5,7 +5,7 @@ dans [`docs/technique/`](docs/technique/index.md) :
 
 | Ancienne partie | Document |
 |---|---|
-| I — MTF par bord incliné | [mtf/](docs/technique/mtf/index.md) |
+| I — MTF par bord incliné et sur pont | [mtf/](docs/technique/mtf/index.md) |
 | II — Variance du bruit | [bruit-estimateurs/](docs/technique/bruit-estimateurs/index.md) |
 | IV, chapitre 14 — Variogramme | [bruit-variogramme/](docs/technique/bruit-variogramme/index.md) |
 | III — Strehl et énergie encerclée | [psf-strehl.md](docs/technique/psf-strehl.md) |

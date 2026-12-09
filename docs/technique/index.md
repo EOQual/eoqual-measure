@@ -7,7 +7,7 @@ dans les [notes de version](../changelog.md).
 
 | Document | Contenu | Module |
 |---|---|---|
-| [MTF par bord incliné](mtf/index.md) | Orientation du bord, quatre estimateurs de MTF, support Bayer, CLI | `eoqual.measure.mtf` |
+| [MTF par bord incliné et sur pont](mtf/index.md) | Orientation du bord, quatre estimateurs de MTF, support Bayer, CLI ; méthode pulse sur pont sans donnée annexe, faisabilité selon la GSD | `eoqual.measure.mtf` |
 | [Variance du bruit : estimateurs sur scène](bruit-estimateurs/index.md) | Six estimateurs par zones homogènes, ondelettes ou DCT, courbe bruit-luminance | `eoqual.measure.noise` |
 | [Variance du bruit et SNR par le variogramme](bruit-variogramme/index.md) | Pépite du variogramme, fiabilité, rayures, modèle a + b·μ | `eoqual.measure.noise` |
 | [Strehl et énergie encerclée](psf-strehl.md) | Rapport de Strehl et EE(r) sur une source ponctuelle | `eoqual.measure.psf` |

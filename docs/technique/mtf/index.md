@@ -1,6 +1,7 @@
-# MTF par bord incliné
+# MTF par bord incliné et sur pont
 
-Module `eoqual.measure.mtf.slanted_edge`.
+Modules `eoqual.measure.mtf.slanted_edge` (bord incliné, chapitres 1 à 12)
+et `eoqual.measure.mtf.bridge` (pont sur l'eau, chapitre 13).
 
 Estimation de l'orientation et de la MTF (Modulation Transfer Function)
 d'un système d'imagerie à partir d'une mire à bord incliné, avec
@@ -26,7 +27,8 @@ comparer plusieurs implémentations interchangeables sur la même donnée.
 
 Les études de sensibilité (angle, bruit, comparaison des algorithmes)
 disposent d'un harnais ([§8.12](guide.md)). L'exploitation de bords naturels sur
-cibles urbaines, plutôt que de mires dédiées, reste une piste ([§12](pistes.md)).
+cibles urbaines, plutôt que de mires dédiées, reste une piste ([§12](pistes.md)) ;
+les ponts sur l'eau, eux, sont exploités sans donnée annexe ([§13](pont.md)).
 
 Les chapitres gardent une numérotation unique d'un document à l'autre : un
 renvoi « §n » désigne toujours le même chapitre.
@@ -40,6 +42,7 @@ renvoi « §n » désigne toujours le même chapitre.
 | [Choix de conception et pièges évités](choix.md) | 9 | Pièges de méthode, MTF du système ou de l'optique, justesse mesurée |
 | [Bibliographie et formulaire](references.md) | 10, 11 | Références des méthodes, formulaire |
 | [Pistes](pistes.md) | 12 | Bords naturels, rognage adaptatif de l'ESF, MTF 2D |
+| [MTF sur pont](pont.md) | 13 | Méthode pulse sans donnée annexe, régimes selon la GSD, ombre, produits restaurés, validation, sensibilité à l'angle |
 
 ```{toctree}
 :hidden:
@@ -52,4 +55,5 @@ guide
 choix
 references
 pistes
+pont
 ```

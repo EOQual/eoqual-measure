@@ -284,6 +284,10 @@ class GeometricESFBuilder:
         la MTF aux hautes fréquences sur un cas de test propre (MTF à
         f=0.25 passant de 0.32 à 0.066) -- un compromis qui peut valoir
         le coup sur une image réellement bruitée, mais pas en général.
+    angle_bias_deg :
+        Erreur ajoutée à l'angle estimé, en degrés (0 par défaut). Sert
+        aux études de sensibilité à la précision de l'angle
+        (docs/technique/mtf/choix.md, §9.16) ; pas à la mesure.
     """
 
     def __init__(
@@ -296,6 +300,7 @@ class GeometricESFBuilder:
         outlier_threshold: float = 5.0,
         min_samples_per_bin: int = 5,
         smoothing: bool = False,
+        angle_bias_deg: float = 0.0,
     ) -> None:
         if binning_mode not in ("omni", "iso_cos"):
             raise ValueError("'binning_mode' must be 'omni' or 'iso_cos'.")
@@ -310,6 +315,7 @@ class GeometricESFBuilder:
         self.outlier_threshold = outlier_threshold
         self.min_samples_per_bin = min_samples_per_bin
         self.smoothing = smoothing
+        self.angle_bias_deg = float(angle_bias_deg)
 
     def build(self, image: NDArray[np.float64]) -> ESFData:
         """Construit l'ESF à partir d'une image canonicalisée (bord ~vertical)."""
@@ -336,6 +342,13 @@ class GeometricESFBuilder:
 
         # Régression linéaire : pente (colonnes/ligne) et angle du bord.
         dx, intercept = np.polyfit(rows, edge_positions, 1)
+        if self.angle_bias_deg:
+            # Erreur d'angle imposée (études de sensibilité) : rotation de la
+            # droite ajustée autour de sa position à la ligne centrale.
+            rc = float(np.mean(rows))
+            xc = dx * rc + intercept
+            dx = float(np.tan(np.arctan(dx) + np.radians(self.angle_bias_deg)))
+            intercept = xc - dx * rc
         theta_rad = float(np.arctan(dx))
         sin_t, cos_t = np.sin(theta_rad), np.cos(theta_rad)
         row_center = float(np.mean(rows))

@@ -1,10 +1,9 @@
 """
 Mesure de FTM (MTF) sur cible contrôlée.
 
-Une seule méthode pour l'instant : le bord incliné
-(:mod:`eoqual.measure.mtf.slanted_edge`). Le sous-paquet est prévu pour
-accueillir d'autres cibles (mire sinusoïdale, impulsion, couteau) sous la
-même forme de résultat (:class:`MTFResult`).
+Deux cibles : le bord incliné (:mod:`eoqual.measure.mtf.slanted_edge`,
+:func:`measure_mtf`) et le pont sur l'eau (:mod:`eoqual.measure.mtf.bridge`,
+:func:`measure_mtf_bridge`, méthode « pulse », sans donnée annexe).
 
 Exemple
 -------
@@ -28,7 +27,22 @@ from eoqual.measure.mtf.slanted_edge import (
     SpectralMTFEstimator,
 )
 
-__all__ = ["MTFResult", "SLANTED_EDGE_ESTIMATORS", "measure_mtf"]
+from eoqual.measure.mtf.bridge import (  # noqa: E402
+    BridgeMTFResult,
+    bridge_feasibility,
+    combine_bridge_mtf,
+    measure_mtf_bridge,
+)
+
+__all__ = [
+    "BridgeMTFResult",
+    "MTFResult",
+    "SLANTED_EDGE_ESTIMATORS",
+    "bridge_feasibility",
+    "combine_bridge_mtf",
+    "measure_mtf",
+    "measure_mtf_bridge",
+]
 
 #: Estimateurs bord incliné disponibles via :func:`measure_mtf`.
 SLANTED_EDGE_ESTIMATORS = {

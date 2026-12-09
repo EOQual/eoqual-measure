@@ -234,3 +234,45 @@ une image brute non traitée serait trompeur (toujours proche de sa
 valeur neutre, sans rapport avec la définition GIQE). Non ajouté pour
 cette raison, contrairement à RER et FWHM ([§4.4](estimateurs.md#44-estimatorsesf_lsfpy--estimatorsesf_modelspy--esflsfmtfestimator)) qui sont eux des
 propriétés directes du bord mesuré.
+
+### 9.16 Sensibilité à l'erreur d'angle
+
+L'ESF est construite en projetant chaque pixel sur la normale au bord ; une
+erreur δ sur l'angle déplace la projection d'une ligne proportionnellement
+à sa distance à la ligne centrale. Sur un bord de L lignes, les
+déplacements se répartissent uniformément sur L·tan δ : l'ESF est
+convoluée par un créneau de cette largeur, et la MTF multipliée par
+|sinc(f·L·tan δ)|. L'erreur dépend donc de la **longueur exploitée**, pas
+seulement de δ.
+
+Mesure sans bruit (`examples/angle_error_study.py`, `esf_model="numeric"`,
+PSF gaussienne σ = 0,5 pixel, bord à 6°, paramètre `angle_bias_deg` du
+constructeur d'ESF), erreur relative de la MTF à 0,25 cycle par pixel et
+à Nyquist :
+
+| L (px) | δ (°) | L·tan δ (px) | prédiction |sinc| − 1 | bord incliné |
+|---|---|---|---|---|
+| 64 | 0,1 | 0,11 | −0,1 % / −0,5 % | −1,1 % / −4,3 % |
+| 64 | 0,5 | 0,56 | −3,2 % / −12,3 % | −4,3 % / −13,2 % |
+| 64 | 1 | 1,12 | −12,3 % / −44,0 % | −13,3 % / −39,5 % |
+| 128 | 0,1 | 0,22 | −0,5 % / −2,0 % | −1,4 % / −5,8 % |
+| 128 | 0,2 | 0,45 | −2,0 % / −8,0 % | −1,9 % / −6,0 % |
+| 128 | 0,5 | 1,12 | −12,3 % / −44,0 % | −8,3 % / −32,8 % |
+| 128 | 1 | 2,23 | −44,0 % / −89,8 % | −27,4 % / −85,4 % |
+
+À δ = 0, l'écart de −1 % / −1 à −5 % est le biais propre de
+`esf_model="numeric"` (§9.13). L'effet mesuré suit la prédiction jusqu'à
+L·tan δ ≈ 0,5 pixel et reste un peu en dessous au-delà (les lignes
+extrêmes, les plus déplacées, sont en partie écartées par le rejet des
+positions aberrantes).
+
+**Précision atteinte.** L'angle vient d'une régression sur les positions
+du bord de toutes les lignes ; sur 40 tirages à SNR 100, son écart-type
+vaut 0,006° (L = 64) et 0,003° (L = 128), soit L·tan σ_θ < 0,01 pixel :
+l'erreur de MTF qui en résulte est négligeable (< 0,01 % à Nyquist). La
+précision d'angle n'est donc limitante que si l'angle vient d'ailleurs
+(orientation imposée, image d'une autre bande, mire d'orientation
+supposée connue) : il faut alors L·tan δ ≲ 0,2 pixel pour une erreur sous
+2 % à Nyquist, soit δ ≲ 0,1° sur 128 lignes. La mesure sur pont, qui
+prend une médiane par classe de distance au lieu d'une moyenne, y est
+presque insensible ([§13.5](pont.md#135-sensibilité-à-lerreur-dangle)).

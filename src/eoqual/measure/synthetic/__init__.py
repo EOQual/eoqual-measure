@@ -2,7 +2,8 @@
 Scènes, mires et capteurs synthétiques à vérité terrain connue, pour
 valider les mesures sans donnée réelle :
 
-- bord incliné à FTM analytique (`SyntheticSlantedEdge`), PSF aberrée à
+- bord incliné à FTM analytique (`SyntheticSlantedEdge`), pont sur l'eau
+  à MTF connue (`SyntheticBridge`), PSF aberrée à
   Strehl exact (`SyntheticPSF`), image propre à bruit injecté de variance
   connue (`add_noise`) ;
 - simulateur de capteur radiométrique (`MatrixSensor`, `PushbroomSensor`,
@@ -11,6 +12,7 @@ valider les mesures sans donnée réelle :
   scènes naturelles et traitements à fonction de transfert connue.
   Voir docs/technique/simulateur/index.md.
 """
+from eoqual.measure.synthetic.bridge import SyntheticBridge  # noqa: F401
 from eoqual.measure.synthetic.noise import add_noise, generate_clean_image  # noqa: F401
 from eoqual.measure.synthetic.patterns import (  # noqa: F401
     StructuredMap,
@@ -44,6 +46,7 @@ __all__ = [
     "SensorParams",
     "SensorTruth",
     "StructuredMap",
+    "SyntheticBridge",
     "SyntheticPSF",
     "SyntheticSlantedEdge",
     "WhiskbroomAcquisition",

@@ -2,6 +2,24 @@
 
 ## Version History
 
+Non publié
+
+:   -   **MTF sur pont** (`eoqual.measure.mtf.measure_mtf_bridge`) :
+        méthode pulse sur un pont au-dessus de l'eau, sans donnée annexe
+        (axe, orientation, largeur et polarité du tablier estimés sur
+        l'image). Voie pulse et voie bords (tablier large), combinées en
+        1/u² ; profil médian par classe ; modèle gaussienne ⊗ pixel ⊗
+        rehaussement (produits restaurés) ; ombre portée ; bootstrap par
+        tronçons. `bridge_feasibility(width_m, gsd_m)` donne le régime
+        (ligne, pulse, bords séparés) et la bande mesurable ;
+        `combine_bridge_mtf` combine plusieurs ponts. Simulateur
+        `synthetic.SyntheticBridge`, entrée `mtf_bridge` du catalogue.
+    -   Bord incliné : paramètre `angle_bias_deg` de
+        `GeometricESFBuilder`, pour les études de sensibilité à l'angle.
+    -   Documentation : chapitre 13 (MTF sur pont), § 9.16 (sensibilité
+        à l'erreur d'angle) ; études `examples/bridge_study.py`,
+        `examples/angle_error_study.py`, figures `examples/bridge_figures.py`.
+
 0.7.0 (2026-12-01)
 
 :   -   **Indicateurs globaux branchés sur le bilan de MTF** : section

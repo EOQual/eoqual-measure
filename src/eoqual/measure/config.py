@@ -34,6 +34,15 @@ MEASURES_CONFIGS: OrderedDict = OrderedDict(
             "builds_on": [],
             "reference": "ISO 12233:2017 ; Burns (2000), Proc. IS&T PICS, 135-138",
         },
+        "mtf_bridge": {
+            "family": "mtf",
+            "status": "available",
+            "input": "Zone 2D contenant un tronçon de pont rectiligne sur l'eau (cible d'opportunité, sans donnée annexe)",
+            "outputs": "MTF(f) combinée (voies pulse et bords) avec incertitudes, MTF@Nyquist, MTF50, largeur du tablier, FWHM de la LSF modèle, ombre, régime de mesure ; faisabilité selon la GSD",
+            "entry": "eoqual.measure.mtf:measure_mtf_bridge",
+            "builds_on": [],
+            "reference": "Schowengerdt et al. (1985), PE&RS 51(9), 1395-1406 ; Helder & Choi (2005), NASA 20050214150 ; Tilton et al. (2017), IEEE JSTARS 10(11), 5056-5072 ; Holmes et al. (2024), JGR Biogeosciences 129, e2023JG007506",
+        },
         "noise_variance": {
             "family": "noise",
             "status": "available",

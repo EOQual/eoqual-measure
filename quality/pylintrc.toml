@@ -99,15 +99,17 @@ persistent = true
 # unsafe-load-any-extension =
 
 [tool.pylint.basic]
+# Nommage PEP 8 : snake_case pour modules, fonctions, méthodes, variables,
+# arguments et attributs ; PascalCase pour les classes ; UPPER_CASE pour les constantes.
 # Naming style matching correct argument names.
-argument-naming-style = "camelCase"
+argument-naming-style = "snake_case"
 
 # Regular expression matching correct argument names. Overrides argument-naming-
 # style. If left empty, argument names will be checked with the set naming style.
 # argument-rgx =
 
 # Naming style matching correct attribute names.
-attr-naming-style = "camelCase"
+attr-naming-style = "snake_case"
 
 # Regular expression matching correct attribute names. Overrides attr-naming-
 # style. If left empty, attribute names will be checked with the set naming
@@ -156,7 +158,7 @@ const-naming-style = "UPPER_CASE"
 docstring-min-length = -1
 
 # Naming style matching correct function names.
-function-naming-style = "PascalCase"
+function-naming-style = "snake_case"
 
 # Regular expression matching correct function names. Overrides function-naming-
 # style. If left empty, function names will be checked with the set naming style.
@@ -181,14 +183,14 @@ inlinevar-naming-style = "any"
 # inlinevar-rgx =
 
 # Naming style matching correct method names.
-method-naming-style = "PascalCase"
+method-naming-style = "snake_case"
 
 # Regular expression matching correct method names. Overrides method-naming-
 # style. If left empty, method names will be checked with the set naming style.
 #method-rgx = "^_*[A-Z][a-z]+(?:[A-Z][a-z]+)*$"
 
 # Naming style matching correct module names.
-module-naming-style = "PascalCase"
+module-naming-style = "snake_case"
 
 # Regular expression matching correct module names. Overrides module-naming-
 # style. If left empty, module names will be checked with the set naming style.
@@ -225,7 +227,7 @@ property-classes = ["abc.abstractproperty"]
 # typevartuple-rgx =
 
 # Naming style matching correct variable names.
-variable-naming-style = "camelCase"
+variable-naming-style = "snake_case"
 
 # Regular expression matching correct variable names. Overrides variable-naming-
 # style. If left empty, variable names will be checked with the set naming style.

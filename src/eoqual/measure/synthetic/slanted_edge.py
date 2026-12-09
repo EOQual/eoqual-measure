@@ -21,11 +21,14 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import csv
 from pathlib import Path
-from typing import Callable, Literal
+from typing import TYPE_CHECKING, Callable, Literal
 
 import numpy as np
 from numpy.typing import NDArray
 from scipy.signal import fftconvolve
+
+if TYPE_CHECKING:  # annotation seulement : plotly reste importé à l'appel de plot()
+    import plotly.graph_objects as go
 
 # plotly (``plot``) et imageio (``save_image``) sont importés à l'appel :
 # ils relèvent de l'extra ``plot`` et ne sont pas requis pour générer une

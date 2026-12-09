@@ -4,6 +4,8 @@
 
 # eoqual-measure
 
+📖 **Documentation en ligne : <https://eoqual.github.io/eoqual-measure/>** — documents techniques, notes de version et référence de l'API.
+
 > **Projet en cours de développement.** Les mesures sont validées sur
 > données simulées (vérité connue) mais ne sont pas encore qualifiées sur
 > données réelles ; l'API peut évoluer et des bugs ou des anomalies sont

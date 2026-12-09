@@ -393,7 +393,7 @@ def measure_dark_current(
     if len(fits) >= 2:
         Ts = np.array(sorted(fits))
         I = np.array([fits[T][4][fits[T][9]].mean() for T in Ts])
-        uI = np.array([np.sqrt(fits[T][6][fits[T][9]].sum()) / fits[T][9].sum() for T in Ts])
+        u_I = np.array([np.sqrt(fits[T][6][fits[T][9]].sum()) / fits[T][9].sum() for T in Ts])
         if np.all(I > 0):
             tk = Ts + ZERO_CELSIUS
             T0 = float(np.median(Ts))
@@ -401,7 +401,7 @@ def measure_dark_current(
             # ln I − 3 ln(T/T₀) = ln I₀ − (E_g/2k)(1/T − 1/T₀) : régression linéaire pondérée.
             y = np.log(I) - 3 * np.log(tk / t0k)
             x = 1 / tk - 1 / t0k
-            wy = (I / uI) ** 2
+            wy = (I / u_I) ** 2
             dsg = np.column_stack([x, np.ones_like(x)])
             cv = np.linalg.inv(dsg.T @ (dsg * wy[:, None]))
             slope_y, c0 = cv @ (dsg.T @ (wy * y))
@@ -413,7 +413,7 @@ def measure_dark_current(
                 tt = t0k + dt
                 return (tt / t0k) ** 3 * np.exp(-eg / (2 * BOLTZMANN_EV) * (1 / tt - 1 / t0k)) - 2.0
             dbl = float(brentq(factor, 1e-3, 200.0)) if eg > 0 else float("nan")
-            tfit = TemperatureFit(temperatures=Ts, mean_current=I, u_mean_current=uI, bandgap=eg,
+            tfit = TemperatureFit(temperatures=Ts, mean_current=I, u_mean_current=u_I, bandgap=eg,
                                   u_bandgap=u_eg, reference_temperature=T0,
                                   current_at_reference=float(np.exp(c0)), doubling_temperature=dbl)
 

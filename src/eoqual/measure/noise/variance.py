@@ -784,8 +784,8 @@ class NoiseVariance:
             idx_b = rng_b.integers(0, n_sel, size=n_sel)
             Xb = Xs[idx_b]
             mean_b = Xb.mean(axis=0)
-            Xcb = Xb - mean_b
-            cov_b = (Xcb.T @ Xcb) / n_sel
+            X_cb = Xb - mean_b
+            cov_b = (X_cb.T @ X_cb) / n_sel
             eig_b = np.linalg.eigvalsh(cov_b)
             stat_b = float(np.median(eig_b[: d // 2]))
             samples[b] = stat_b * correction_factor

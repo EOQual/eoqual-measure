@@ -106,7 +106,12 @@ argument-naming-style = "snake_case"
 
 # Regular expression matching correct argument names. Overrides argument-naming-
 # style. If left empty, argument names will be checked with the set naming style.
-# argument-rgx =
+# Exception à PEP 8 pour la notation physique et mathématique (variables,
+# arguments, attributs) : mots en minuscules, symboles (une majuscule, au plus
+# une minuscule, des chiffres : L, H, Kw, Gr, R2) et sigles de 2 à 5 majuscules
+# (MTF, PSF, RGB), nombres (2d), séparés par « _ ». Fonctions, méthodes et modules restent en
+# snake_case strict.
+argument-rgx = '^(?:__[a-z_]+__|_{0,2}(?:[a-z][a-z0-9]*|[A-Z][a-z]?[0-9]*|[A-Z]{2,5}[0-9]*|[0-9]+[a-z]*)(?:_(?:[a-z][a-z0-9]*|[A-Z][a-z]?[0-9]*|[A-Z]{2,5}[0-9]*|[0-9]+[a-z]*))*_?)$'
 
 # Naming style matching correct attribute names.
 attr-naming-style = "snake_case"
@@ -114,7 +119,7 @@ attr-naming-style = "snake_case"
 # Regular expression matching correct attribute names. Overrides attr-naming-
 # style. If left empty, attribute names will be checked with the set naming
 # style.
-# attr-rgx =
+attr-rgx = '^(?:__[a-z_]+__|_{0,2}(?:[a-z][a-z0-9]*|[A-Z][a-z]?[0-9]*|[A-Z]{2,5}[0-9]*|[0-9]+[a-z]*)(?:_(?:[a-z][a-z0-9]*|[A-Z][a-z]?[0-9]*|[A-Z]{2,5}[0-9]*|[0-9]+[a-z]*))*_?)$'
 
 # Bad variable names which should always be refused, separated by a comma.
 bad-names = ["foo", "bar", "baz", "toto", "tutu", "tata"]
@@ -231,7 +236,7 @@ variable-naming-style = "snake_case"
 
 # Regular expression matching correct variable names. Overrides variable-naming-
 # style. If left empty, variable names will be checked with the set naming style.
-# variable-rgx =
+variable-rgx = '^(?:__[a-z_]+__|_{0,2}(?:[a-z][a-z0-9]*|[A-Z][a-z]?[0-9]*|[A-Z]{2,5}[0-9]*|[0-9]+[a-z]*)(?:_(?:[a-z][a-z0-9]*|[A-Z][a-z]?[0-9]*|[A-Z]{2,5}[0-9]*|[0-9]+[a-z]*))*_?)$'
 
 [tool.pylint.classes]
 # Warn about protected attribute access inside special methods

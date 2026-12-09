@@ -707,13 +707,13 @@ def fit_esf_tikhonov(
     L[idx, idx] = 1.0
     L[idx, idx + 1] = -2.0
     L[idx, idx + 2] = 1.0
-    LtL = L.T @ L
+    Lt_L = L.T @ L
     W = np.diag(weights)
     Wy = weights * esf
     sqrt_w = np.sqrt(weights)
 
     def solve(lam: float) -> NDArray[np.float64]:
-        A = W + lam * LtL
+        A = W + lam * Lt_L
         return np.linalg.solve(A, Wy)
 
     if tikhonov_lambda == "auto":

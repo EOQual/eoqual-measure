@@ -4,7 +4,20 @@
 
 Non publié
 
-:   -   **MTF sur pont** (`eoqual.measure.mtf.measure_mtf_bridge`) :
+:   -   eoqual-core épinglé sur v0.6.0 (modules rangés en
+        sous-paquets ; le dépôt était encore épinglé sur v0.1.0
+        alors qu'il utilisait des fonctions plus récentes) :
+        imports `eoqual.core.sensor.bayer`, `estimation.edge`,
+        `fourier.transform`, `optics.psf`, `image.detrend`,
+        `image.tiling`. Les FTM analytiques délèguent leurs
+        formules à `eoqual.core.optics.mtf` :
+        `quality.pixel_otf`, `diffraction_otf`, `q_parameter`,
+        `budget.models.motion_mtf`, `jitter_mtf`, et les vérités
+        terrain de `synthetic.slanted_edge` (gaussienne, disque,
+        pixel) et `synthetic.bridge`. Même interface, mêmes
+        valeurs ; `jitter_mtf` refuse désormais un écart-type
+        négatif.
+    -   **MTF sur pont** (`eoqual.measure.mtf.measure_mtf_bridge`) :
         méthode pulse sur un pont au-dessus de l'eau, sans donnée annexe
         (axe, orientation, largeur et polarité du tablier estimés sur
         l'image). Voie pulse et voie bords (tablier large), combinées en

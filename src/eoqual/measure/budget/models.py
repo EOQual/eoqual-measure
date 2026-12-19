@@ -1,20 +1,25 @@
-"""MTF élémentaires. Fréquences en cycles/pixel (Nyquist = 0,5)."""
+"""MTF élémentaires. Fréquences en cycles/pixel (Nyquist = 0,5).
+
+Formules de :mod:`eoqual.core.optics.mtf` ; l'ordre des arguments
+(paramètre puis fréquence) est celui du moteur de budget.
+"""
 
 from __future__ import annotations
 
 import numpy as np
 from scipy.optimize import brentq
 
+from eoqual.core.optics import mtf as core_mtf
+
 
 def motion_mtf(blur_px, freq: float):
     """MTF d'un mouvement linéaire uniforme de longueur ``blur_px`` (pixels) : ``|sinc(d f)|``."""
-    return np.abs(np.sinc(np.asarray(blur_px, dtype=float) * freq))
+    return core_mtf.motion_mtf(freq, blur_px)
 
 
 def jitter_mtf(sigma_px, freq: float):
     """MTF d'une gigue gaussienne d'écart-type ``sigma_px`` : exp(-2 π² σ² f²)."""
-    sigma = np.asarray(sigma_px, dtype=float)
-    return np.exp(-2.0 * (np.pi * sigma * freq) ** 2)
+    return core_mtf.jitter_mtf(freq, sigma_px)
 
 
 def equivalent_blur(mtf: float, freq: float) -> float:

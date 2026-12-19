@@ -11,6 +11,8 @@ from typing import Callable
 
 import numpy as np
 
+from eoqual.core.optics import mtf as core_mtf
+
 Otf1D = Callable[[np.ndarray], np.ndarray]
 Otf2D = Callable[[np.ndarray, np.ndarray], np.ndarray]
 
@@ -39,15 +41,13 @@ def requirement_ratio(mtf, snr, mtf_req: float, snr_req: float):
 
 def q_parameter(wavelength_m: float, f_number: float, pitch_m: float) -> float:
     """Q = λ F / p (Fiete, 1999). Q = 2 : coupure optique à Nyquist, pas de repliement."""
-    if wavelength_m <= 0 or f_number <= 0 or pitch_m <= 0:
-        raise ValueError("longueur d'onde, nombre d'ouverture et pas doivent être > 0")
-    return wavelength_m * f_number / pitch_m
+    return core_mtf.q_parameter(wavelength_m, f_number, pitch_m)
 
 
 # ---------------------------------------------------------------- OTF élémentaires
 def pixel_otf(f):
     """OTF d'un pixel carré à facteur de remplissage 1, le long d'un axe : sinc(f) (f en cycles/pixel)."""
-    return np.sinc(np.asarray(f, dtype=float))
+    return core_mtf.pixel_mtf(f, signed=True)
 
 
 def diffraction_otf(f, q: float):
@@ -59,8 +59,7 @@ def diffraction_otf(f, q: float):
     """
     if q <= 0:
         raise ValueError("q doit être > 0")
-    nu = np.minimum(np.abs(np.asarray(f, dtype=float)) * q, 1.0)
-    return (2.0 / np.pi) * (np.arccos(nu) - nu * np.sqrt(1.0 - nu**2))
+    return core_mtf.diffraction_mtf(f, cutoff=1.0 / q)
 
 
 # ---------------------------------------------------------------- réponse à un bord
@@ -89,7 +88,7 @@ def rer_from_otf(otf: Otf1D, f_max: float = 8.0, n: int = 200_001) -> float:
     """Relative Edge Response ESF(+0,5) − ESF(−0,5) (GIQE).
 
     Forme close pour une PSF paire : ``RER = 2 ∫_0^∞ OTF(f) sinc(f) df``.
-    Même définition que ``eoqual.core.edge.rer``, qui travaille sur une ESF
+    Même définition que ``eoqual.core.estimation.edge.rer``, qui travaille sur une ESF
     mesurée.
     """
     f = _freq_grid(f_max, n)

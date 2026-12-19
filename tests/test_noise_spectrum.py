@@ -80,7 +80,7 @@ def test_mask_selects_patches():
 
 def test_perdecomp_option():
     """Option Moisan (eoqual-core) : disponible ; variance à 3 % près (voir la référence)."""
-    pytest.importorskip("eoqual.core.fourier")
+    pytest.importorskip("eoqual.core.fourier.transform")
     rng = np.random.default_rng(5)
     x = rng.normal(0, 2.0, (512, 512))
     r = noise_power_spectrum(x, window="perdecomp")

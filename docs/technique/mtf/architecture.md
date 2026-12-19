@@ -26,7 +26,7 @@ canevas partagé — un choix explicite, documenté dans chaque classe.
 
 ```
 Couche 0 (aucune dépendance interne)
-  preprocess.py   fourier_utils.py   estimators/esf_models.py   (eoqual-core : eoqual.core.bayer, eoqual.core.edge)
+  preprocess.py   fourier_utils.py   estimators/esf_models.py   (eoqual-core : eoqual.core.sensor.bayer, eoqual.core.estimation.edge)
 
 Couche 1
   orientation/base.py  →  preprocess.py
@@ -41,7 +41,7 @@ Couche 2
 Couche 3
   visualization.py       →  orientation/base.py, estimators/base.py (types uniquement)
   bootstrap.py        →  estimators/base.py
-  chromatic.py →  eoqual.core.bayer, orientation/base.py (types uniquement)
+  chromatic.py →  eoqual.core.sensor.bayer, orientation/base.py (types uniquement)
 
 Couche 4
   cli.py               →  tout (dont bootstrap.py, chromatic.py)
@@ -88,7 +88,7 @@ soit leur résolution native de travail.
 
 ## 5. Support Bayer
 
-**`eoqual.core.bayer`** (eoqual-core) : `extract_bayer_planes(image, pattern)` sépare une
+**`eoqual.core.sensor.bayer`** (eoqual-core) : `extract_bayer_planes(image, pattern)` sépare une
 mosaïque RAW 2D en plans `R`, `G1`, `G2`, `B`, `G` (moyenne G1/G2), pour les
 motifs `RGGB` (défaut), `BGGR`, `GRBG` et `GBRG` (CLI : `--bayer-pattern`).
 Exemple, motif `RGGB` :
@@ -154,12 +154,12 @@ construction, voir [§4.4](estimateurs.md#44-estimatorsesf_lsfpy--estimatorsesf_
 Bayer (aberration chromatique), à partir de `OrientationResult` déjà
 calculés indépendamment sur chaque plan (aucun nouveau calcul
 d'orientation). Chaque plan étant sous-échantillonné à une position
-différente de la grille pleine résolution (`eoqual.core.bayer.bayer_offsets("RGGB")`),
+différente de la grille pleine résolution (`eoqual.core.sensor.bayer.bayer_offsets("RGGB")`),
 `compute_chromatic_shifts` ramène la droite de bord de chaque plan dans
 ce repère commun (la pente reste inchangée par ce changement d'échelle
 uniforme ; seule l'ordonnée à l'origine se décale) et calcule l'écart
 entre plans à une ligne de référence commune. Le plan `"G"` (moyenne de
-G1 et G2, voir `eoqual.core.bayer.extract_bayer_planes`) a un décalage de grille
+G1 et G2, voir `eoqual.core.sensor.bayer.extract_bayer_planes`) a un décalage de grille
 **approximatif** (`(0.5, 0.5)`, la moyenne des deux positions
 physiques réelles de G1 et G2) -- utiliser `"G1"`/`"G2"` directement
 pour une position exacte. Branché dans `cli.py` (`process_zone`) :

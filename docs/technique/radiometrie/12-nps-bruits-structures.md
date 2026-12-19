@@ -50,7 +50,7 @@ périodique reste concentré sur environ 3 × 3 fréquences, et rend les
 imagettes recouvrantes peu corrélées.
 
 **Décomposition périodique + lisse** (Moisan, 2011 ; `window="perdecomp"`,
-via `eoqual.core.fourier.perdecomp`). Conçue pour supprimer la « croix »
+via `eoqual.core.fourier.transform.perdecomp`). Conçue pour supprimer la « croix »
 d'artefacts de bord du spectre d'une *image*, elle n'est pas adaptée au
 bruit. Sur un bruit blanc, la composante lisse retirée est elle-même du
 bruit, ce qui donne un niveau trop faible de 2,5 % et un excès aux basses

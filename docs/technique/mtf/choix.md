@@ -152,7 +152,7 @@ vérification.
 ### 9.12 Normalisation de la MTF (ESF/LSF)
 
 La MTF de l'estimateur ESF/LSF est normalisée par sa composante continue
-(`eoqual.core.edge.lsf_to_mtf`). La normaliser par son maximum sur les
+(`eoqual.core.estimation.edge.lsf_to_mtf`). La normaliser par son maximum sur les
 seules fréquences positives revient à la normaliser par sa valeur au
 premier bin `1/(N·dx)` : la courbe est alors surestimée de 0,7 à 1,3 % sur
 les mires de test, et la dispersion bootstrap est plus forte (la

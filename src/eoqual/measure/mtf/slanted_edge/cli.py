@@ -19,7 +19,7 @@ et B séparément (`--image-format bayer-r/-g/-b` n'en analyse qu'un), pour
 le motif donné par `--bayer-pattern` (RGGB par défaut ; `rggb*` restent
 acceptés comme alias). Le
 paramètre `pixel_pitch` (voir `estimators.base.SlantedEdgeMTFEstimator`)
-est réglé à `eoqual.core.bayer.BAYER_SAMPLING_FACTOR` pour ces plans, afin que leur
+est réglé à `eoqual.core.sensor.bayer.BAYER_SAMPLING_FACTOR` pour ces plans, afin que leur
 fréquence rapportée reste exprimée par pixel physique du capteur --
 directement comparable à une zone en niveaux de gris pleine résolution.
 Pour une zone Bayer à plusieurs plans, le décalage sous-pixel latéral
@@ -42,7 +42,7 @@ from pathlib import Path
 import imageio.v2 as imageio
 import numpy as np
 
-from eoqual.core.bayer import BAYER_PATTERNS, BAYER_SAMPLING_FACTOR, bayer_offsets, extract_bayer_planes
+from eoqual.core.sensor.bayer import BAYER_PATTERNS, BAYER_SAMPLING_FACTOR, bayer_offsets, extract_bayer_planes
 from eoqual.measure.mtf.slanted_edge.chromatic import compute_chromatic_shifts, print_chromatic_shifts
 from eoqual.measure.mtf.slanted_edge.orientation.base import EdgeOrientationComparator, OrientationResult
 from eoqual.measure.mtf.slanted_edge.estimators.esf_lsf import EsfLsfMTFEstimator

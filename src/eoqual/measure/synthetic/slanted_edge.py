@@ -27,6 +27,8 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.signal import fftconvolve
 
+from eoqual.core.optics import mtf as core_mtf
+
 if TYPE_CHECKING:  # annotation seulement : plotly reste importé à l'appel de plot()
     import plotly.graph_objects as go
 
@@ -463,19 +465,15 @@ class SyntheticSlantedEdge:
         f_absolute = f_reduced * self.fe  # conversion en cycles/pixel pour les formules
 
         if self.psf_type == "gaussian":
-            mtf = np.exp(-2 * (np.pi**2) * (self.sigma_psf**2) * (f_absolute**2))
+            mtf = core_mtf.gaussian_mtf(f_absolute, self.sigma_psf)
         elif self.psf_type == "lorentzian":
             mtf = np.exp(-2 * np.pi * self.sigma_psf * np.abs(f_absolute))
         else:  # pillbox
-            from scipy.special import j1
-
-            arg = 2 * np.pi * self.sigma_psf * f_absolute
-            with np.errstate(divide="ignore", invalid="ignore"):
-                mtf = np.where(arg == 0, 1.0, 2 * j1(arg) / arg)
+            mtf = core_mtf.disk_mtf(f_absolute, self.sigma_psf, signed=True)
 
         if self.pixel_integration:
             # Intégration sur un pixel carré de côté 1/fe : MTF |sinc(f/fe)|.
-            mtf = mtf * np.abs(np.sinc(f_reduced))
+            mtf = mtf * core_mtf.pixel_mtf(f_reduced)
 
         return mtf
 

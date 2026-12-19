@@ -7,7 +7,7 @@ relatif, en pixels pleine résolution.
 
 Principe : chaque plan Bayer est sous-échantillonné à une position
 différente de la grille pleine résolution du capteur
-(`eoqual.core.bayer.bayer_offsets("RGGB")`). La position sous-pixel du bord, déjà
+(`eoqual.core.sensor.bayer.bayer_offsets("RGGB")`). La position sous-pixel du bord, déjà
 mesurée indépendamment sur chaque plan par n'importe quel détecteur
 d'orientation (`edge_rows`/`edge_columns` d'un `OrientationResult`),
 est ramenée dans ce repère commun ; l'écart entre plans à une même ligne
@@ -23,7 +23,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from eoqual.core.bayer import bayer_offsets
+from eoqual.core.sensor.bayer import bayer_offsets
 from eoqual.measure.mtf.slanted_edge.orientation.base import OrientationResult
 
 
@@ -67,7 +67,7 @@ def _fit_line_full_resolution(
     La pente est invariante par ce changement de repère (les deux axes
     sont mis à l'échelle par le même facteur 2) ; seule l'ordonnée à
     l'origine se décale, selon `row_offset`/`col_offset` (voir
-    `eoqual.core.bayer.bayer_offsets("RGGB")`).
+    `eoqual.core.sensor.bayer.bayer_offsets("RGGB")`).
     """
     if result.edge_rows.size < 2:
         raise ValueError(
@@ -108,7 +108,7 @@ def compute_chromatic_shifts(
         référence (converti en repère plein).
     plane_offsets :
         Décalages `(ligne, colonne)` de chaque plan dans la grille
-        pleine résolution -- par défaut `eoqual.core.bayer.bayer_offsets("RGGB")`.
+        pleine résolution -- par défaut `eoqual.core.sensor.bayer.bayer_offsets("RGGB")`.
 
     Returns
     -------

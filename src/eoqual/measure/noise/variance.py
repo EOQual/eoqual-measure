@@ -23,8 +23,8 @@ from numpy.typing import NDArray
 from scipy.fft import dctn
 
 # IMPORTS LOCAUX
-from eoqual.core.detrend import fit_plane_residual
-from eoqual.core.tiling import grid_slices
+from eoqual.core.image.detrend import fit_plane_residual
+from eoqual.core.image.tiling import grid_slices
 
 
 class NoiseVariance:

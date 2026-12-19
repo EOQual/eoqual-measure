@@ -49,7 +49,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from eoqual.core.edge import frequency_at
+from eoqual.core.estimation.edge import frequency_at
 
 from eoqual.measure.mtf.slanted_edge.fourier_utils import estimate_slope_multiharmonic
 from eoqual.measure.mtf.slanted_edge.orientation.fourier import FourierOrientationDetector
@@ -190,7 +190,7 @@ class SlantedEdgeMTFEstimator(ABC):
         un échantillon du tableau = un pixel physique du capteur).
         Pour un plan Bayer sous-échantillonné (un échantillon du plan =
         `1/sampling_factor` pixels physiques), utiliser `pixel_pitch =
-        sampling_factor` (ex. 0.5 pour RGGB) -- voir `eoqual.core.bayer`. Ce
+        sampling_factor` (ex. 0.5 pour RGGB) -- voir `eoqual.core.sensor.bayer`. Ce
         paramètre est le même pour les quatre méthodes (spatiale,
         spectrale, ESF/LSF, corrélation spectrale), ce qui les rend
         directement comparables sur un même plan, quelle que soit sa

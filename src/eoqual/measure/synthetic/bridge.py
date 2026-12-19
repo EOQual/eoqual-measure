@@ -24,6 +24,8 @@ from numpy.typing import NDArray
 from scipy.ndimage import gaussian_filter
 from scipy.signal import fftconvolve
 
+from eoqual.core.optics import mtf as core_mtf
+
 __all__ = ["SyntheticBridge"]
 
 
@@ -207,8 +209,8 @@ class SyntheticBridge:
         f = np.asarray(f, dtype=float)
         fx = f * abs(self.normal[0])
         fy = f * abs(self.normal[1])
-        mtf = np.exp(-2 * np.pi**2 * self.sigma_optics**2 * f**2)
-        mtf = mtf * np.abs(np.sinc(fx) * np.sinc(fy))
+        mtf = core_mtf.gaussian_mtf(f, self.sigma_optics)
+        mtf = mtf * core_mtf.pixel_mtf(fx) * core_mtf.pixel_mtf(fy)
         if self.sharpening:
             a = self.sharpening
             h = lambda u: 1 + 2 * a - 2 * a * np.cos(2 * np.pi * u)  # noqa: E731

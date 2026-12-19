@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from eoqual.measure import measure_mtf
-from eoqual.core.bayer import BAYER_SAMPLING_FACTOR, extract_bayer_planes
+from eoqual.core.sensor.bayer import BAYER_SAMPLING_FACTOR, extract_bayer_planes
 from eoqual.measure.mtf import SLANTED_EDGE_ESTIMATORS
 from eoqual.measure.mtf.slanted_edge import (
     EdgeOrientationComparator,

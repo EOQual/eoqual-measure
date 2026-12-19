@@ -17,14 +17,14 @@ encerclée EE(r) (fraction de l'énergie dans un disque de rayon r).
    rayon 3 λ/D (5 px sans échantillonnage connu) autour du maximum,
    itéré.
 3. **Recentrage** : translation sous-pixel de Fourier
-   (`eoqual.core.fourier.translate`) qui amène le centroïde au centre
+   (`eoqual.core.fourier.transform.translate`) qui amène le centroïde au centre
    géométrique `(n - 1) / 2`, là où est centrée la référence d'Airy.
    Sans recentrage, le pic échantillonné dépend de la position du centre
    dans le pixel.
 4. **Normalisation** à la somme 1 (énergie contenue dans l'imagette).
-5. **Énergie encerclée** (`eoqual.core.psf.encircled_energy`), r50, r80.
+5. **Énergie encerclée** (`eoqual.core.optics.psf.encircled_energy`), r50, r80.
 6. **Strehl** si `sampling` (pixels par λ/D) est fourni : référence
-   `eoqual.core.psf.airy_psf` sur la même grille, **soumise au même retrait
+   `eoqual.core.optics.psf.airy_psf` sur la même grille, **soumise au même retrait
    de fond et à la même normalisation que la PSF** ; puis rapport des
    pics. EE au premier anneau noir (1.22 λ/D).
 
@@ -75,7 +75,7 @@ pic domine.
   moins une trentaine de λ/D de côté pour une EE absolue.
 - **Pupille** circulaire non obturée pour la référence ; une obturation
   centrale ou des araignées demandent une référence adaptée (à ajouter à
-  `eoqual.core.psf`).
+  `eoqual.core.optics.psf`).
 - **Bande spectrale** : la référence est monochromatique ; pour une
   bande large, `sampling` doit être pris à la longueur d'onde effective.
 

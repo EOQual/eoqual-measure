@@ -78,7 +78,7 @@ res.value_at(0.5), res.frequency_at(0.5)     # MTF@Nyquist, MTF50 (cycles/pixel)
 res.details["fwhm"], res.details["rer"]
 
 # Plan Bayer : fréquences ramenées au pixel physique du capteur
-from eoqual.core.bayer import extract_bayer_planes, BAYER_SAMPLING_FACTOR
+from eoqual.core.sensor.bayer import extract_bayer_planes, BAYER_SAMPLING_FACTOR
 g = extract_bayer_planes(raw, "RGGB")["G"]      # RGGB, BGGR, GRBG ou GBRG
 measure_mtf(g, "spatial", pixel_pitch=BAYER_SAMPLING_FACTOR)
 
@@ -238,7 +238,7 @@ Principes :
 | MTF | bord incliné ISO 12233 sur zone fournie, 4 estimateurs comparés | MTF@Nyquist sur arêtes naturelles détectées (`aem`, `sasbem`, `mtf`) |
 
 Le calcul ESF → LSF → MTF est partagé via `eoqual-core`
-(`eoqual.core.edge`), sans dépendance directe entre les deux modules.
+(`eoqual.core.estimation.edge`), sans dépendance directe entre les deux modules.
 
 ## Documentation
 

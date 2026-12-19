@@ -82,7 +82,7 @@ import plotly.graph_objects as go
 from numpy.typing import NDArray
 from plotly.subplots import make_subplots
 
-from eoqual.core.bayer import extract_bayer_planes
+from eoqual.core.sensor.bayer import extract_bayer_planes
 from eoqual.measure.noise.variance import NoiseVariance
 from eoqual.measure.synthetic.noise import add_noise, generate_clean_image
 
@@ -164,7 +164,7 @@ def split_bayer_channels(
     Chaque bande résultante a une résolution moitié (en ligne et en
     colonne) de l'image d'origine. Les deux pixels verts du motif (G1, G2)
     sont combinés par moyenne simple en une seule bande G. Délègue à
-    ``eoqual.core.bayer.extract_bayer_planes`` (dimension impaire : la
+    ``eoqual.core.sensor.bayer.extract_bayer_planes`` (dimension impaire : la
     dernière ligne ou colonne est ignorée).
 
     Parameters

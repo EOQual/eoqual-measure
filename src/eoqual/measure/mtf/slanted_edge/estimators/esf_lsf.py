@@ -32,7 +32,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from eoqual.core import edge as core_edge
+from eoqual.core.estimation import edge as core_edge
 
 from eoqual.measure.mtf.slanted_edge.estimators.esf_models import gaussian, sigmoid, sigmoid_derivative
 from eoqual.measure.mtf.slanted_edge.estimators.base import CanonicalFrame, MTFResult, SlantedEdgeMTFEstimator
@@ -807,7 +807,7 @@ compute_rer = core_edge.rer
 class MTFComputer:
     """
     LSF (dérivée numérique de l'ESF) puis MTF (FFT de la LSF) — délègue à
-    :func:`eoqual.core.edge.esf_to_lsf` et :func:`eoqual.core.edge.lsf_to_mtf`
+    :func:`eoqual.core.estimation.edge.esf_to_lsf` et :func:`eoqual.core.estimation.edge.lsf_to_mtf`
     (voir leurs docstrings pour les options et la normalisation).
     """
 
@@ -816,7 +816,7 @@ class MTFComputer:
 
 
 class MTFCorrections:
-    """Corrections physiques d'une MTF brute — délègue à :mod:`eoqual.core.edge`."""
+    """Corrections physiques d'une MTF brute — délègue à :mod:`eoqual.core.estimation.edge`."""
 
     derivative = staticmethod(core_edge.derivative_correction)
     pixel_aperture = staticmethod(core_edge.pixel_aperture_correction)

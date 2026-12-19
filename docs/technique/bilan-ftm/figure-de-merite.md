@@ -81,7 +81,7 @@ attributs : l'échelle (GSD), la netteté (RER, tirée de la MTF système) et le
 SNR. C'est un modèle de régression, établi pour les capteurs visibles ; une
 version infrarouge existe [21]. Le RER est l'écart de la réponse à un bord
 normalisée entre $\pm 0{,}5$ pixel du bord ; il dépend de la MTF sur toute la
-bande. Il se mesure sur une ESF par `eoqual.core.edge.rer` (exposé dans
+bande. Il se mesure sur une ESF par `eoqual.core.estimation.edge.rer` (exposé dans
 `eoqual.measure.mtf` sous le nom `compute_rer`) et se calcule à partir de
 l'OTF par `eoqual.measure.quality.rer_from_otf` (§ 9.5).
 

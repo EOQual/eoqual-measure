@@ -15,8 +15,8 @@ normalisation à la somme 1, énergie encerclée ; puis, si l'échantillonnage
 optique ``sampling`` est connu, comparaison du pic à celui d'une tache
 d'Airy de même grille (rapport de Strehl).
 
-Briques numériques : :mod:`eoqual.core.psf` (Airy, Strehl, énergie
-encerclée) et :mod:`eoqual.core.fourier` (translation sous-pixel).
+Briques numériques : :mod:`eoqual.core.optics.psf` (Airy, Strehl, énergie
+encerclée) et :mod:`eoqual.core.fourier.transform` (translation sous-pixel).
 Validation : :class:`eoqual.measure.synthetic.SyntheticPSF` (aberrations
 de Zernike connues, Strehl exact). Voir ``docs/technique/psf-strehl.md``.
 """
@@ -29,8 +29,8 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from eoqual.core import psf as core_psf
-from eoqual.core.fourier import translate
+from eoqual.core.optics import psf as core_psf
+from eoqual.core.fourier.transform import translate
 
 __all__ = ["PSFMeasurement", "measure_psf"]
 

@@ -170,7 +170,7 @@ def noise_power_spectrum(
         raise ValueError(f"window inconnue : {window!r}")
     if window == "perdecomp":
         try:
-            from eoqual.core.fourier import perdecomp
+            from eoqual.core.fourier.transform import perdecomp
         except ImportError as exc:                    # pragma: no cover - dépend de l'installation
             raise ImportError("window='perdecomp' nécessite eoqual-core (extra « eoqual »)") from exc
     norm = float(np.sum(win**2))

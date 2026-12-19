@@ -28,7 +28,7 @@ eoqual-measure-budget = "eoqual.measure.budget.cli:main"
 python = ">=3.10,<4.0"
 # Briques numériques communes (edge, bayer, detrend, tiling), épinglées
 # sur une version : voir les règles de stabilité d'eoqual-core.
-eoqual-core = {git = "https://github.com/EOQual/eoqual-core.git", tag = "v0.7.0"}
+eoqual-core = {git = "https://github.com/EOQual/eoqual-core.git", tag = "v0.8.0"}
 numpy = "*"
 scipy = "*"
 # opencv-python : uniquement cv2.Sobel (canonicalisation et détecteur PCA

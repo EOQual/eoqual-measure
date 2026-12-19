@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 import numpy as np
 from numpy.typing import NDArray
 
-from eoqual.core.optics.pupil import zernike
+from eoqual.core.optics.pupil import pupil_mask, zernike
 from eoqual.core.optics.wavefront import marechal_strehl, wavefront_to_phase
 
 __all__ = ["ZERNIKE_TERMS", "SyntheticPSF"]
@@ -90,7 +90,8 @@ class SyntheticPSF:
         y, x = np.indices((n, n))
         rho = np.hypot(x - c, y - c) / (n / 2.0)
         theta = np.arctan2(y - c, x - c)
-        inside = rho <= 1.0
+        # Pupille circulaire pleine, binaire : générateur unique d'EOQual.
+        inside = pupil_mask((n, n), n / 2.0, center=(c, c), supersample=1) > 0
         phase = np.zeros((n, n))
         if with_aberrations:
             for name, coeff in self.aberrations_rms_waves.items():

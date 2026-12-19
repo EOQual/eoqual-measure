@@ -2,6 +2,13 @@
 
 ## Version History
 
+Non publié
+
+:   -   eoqual-core épinglé sur v0.8.0. `SyntheticPSF` prend son
+        masque de pupille dans `eoqual.core.optics.pupil.pupil_mask`
+        (générateur unique de pupille d'EOQual). PSF générées identiques
+        au bit près.
+
 0.8.2 (2026-12-19)
 
 :   -   eoqual-core épinglé sur v0.7.0. `SyntheticPSF` prend ses modes de

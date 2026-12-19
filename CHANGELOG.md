@@ -2,7 +2,7 @@
 
 ## Version History
 
-Non publié
+0.8.2 (2026-12-19)
 
 :   -   eoqual-core épinglé sur v0.7.0. `SyntheticPSF` prend ses modes de
         Zernike (Z4, Z6, Z8, Z11) dans `eoqual.core.optics.pupil.zernike`

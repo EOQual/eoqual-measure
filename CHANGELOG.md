@@ -2,7 +2,7 @@
 
 ## Version History
 
-Non publié
+0.8.0 (2026-12-19)
 
 :   -   eoqual-core épinglé sur v0.6.0 (modules rangés en
         sous-paquets ; le dépôt était encore épinglé sur v0.1.0

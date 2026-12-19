@@ -8,8 +8,9 @@ analytiquement.
 La classe `SyntheticSlantedEdge` permet de :
     1. Générer un bord idéal (échelon) incliné d'un angle donné.
     2. Le convoluer avec une PSF (point spread function) 2D isotrope dont
-       la FTM théorique est connue en forme close (gaussienne, lorentzienne,
-       ou porte/pillbox).
+       la FTM théorique est connue : en forme close (gaussienne,
+       porte/pillbox) ou par transformée de Hankel numérique (lorentzienne
+       tronquée).
     3. Évaluer cette FTM théorique en tout point, en particulier à fe/4 et
        fe/2 (Nyquist), où fe est la fréquence d'échantillonnage (1 cycle/pixel
        par défaut).
@@ -37,9 +38,37 @@ if TYPE_CHECKING:  # annotation seulement : plotly reste importé à l'appel de 
 # mire en mémoire.
 
 # CONSTANTES
+#: Rayon de troncature de la PSF lorentzienne, en unités de γ. Le profil
+#: 1 / (1 + r²/γ²) n'est pas intégrable en 2D (son énergie croît comme
+#: ln r) : il est tronqué à ce rayon, et la FTM théorique est celle du
+#: profil tronqué.
+LORENTZIAN_TRUNCATION = 10.0
+
 PSFType = Literal["gaussian", "lorentzian", "pillbox"]
 EdgeOrientation = Literal["vertical", "horizontal"]
 NoiseType = Literal["none", "gaussian", "poisson_gaussian"]
+
+
+def _truncated_lorentzian_mtf(f: NDArray[np.float64] | float, gamma: float,
+                              truncation: float = LORENTZIAN_TRUNCATION,
+                              n: int = 20001) -> NDArray[np.float64]:
+    """
+    FTM de la PSF 2D ``1 / (1 + r²/γ²)`` tronquée à ``r ≤ truncation · γ``.
+
+    Transformée de Hankel d'ordre 0 normalisée, par la méthode des trapèzes
+    sur ``n`` rayons : ``∫₀ᴿ p(r) J₀(2π f r) r dr / ∫₀ᴿ p(r) r dr``. Le
+    dénominateur vaut ``(γ²/2) ln(1 + R²/γ²)``.
+    """
+    from scipy.special import j0
+
+    f = np.asarray(f, dtype=float)
+    radius = truncation * gamma
+    r = np.linspace(0.0, radius, n)
+    weight = r / (1.0 + (r / gamma) ** 2)
+    norm = 0.5 * gamma**2 * np.log1p(truncation**2)
+    kernel = j0(2 * np.pi * np.abs(f).reshape(-1, 1) * r)
+    trapezoid = getattr(np, "trapezoid", None) or np.trapz
+    return (trapezoid(kernel * weight, r, axis=1) / norm).reshape(f.shape)
 
 
 @dataclass
@@ -76,7 +105,9 @@ class SyntheticSlantedEdge:
         Paramètre d'échelle de la PSF, en pixels.
 
         - ``"gaussian"`` : écart-type σ de la gaussienne.
-        - ``"lorentzian"`` : paramètre d'échelle γ (largeur à mi-hauteur = 2γ).
+        - ``"lorentzian"`` : paramètre d'échelle γ (largeur à mi-hauteur =
+          2γ) ; profil ``1 / (1 + r²/γ²)`` tronqué au rayon
+          ``LORENTZIAN_TRUNCATION`` · γ (voir :meth:`mtf_theoretical`).
         - ``"pillbox"`` : rayon R du disque uniforme.
     fe : float, default=1.0
         Fréquence d'échantillonnage, en cycles/pixel (avec la convention
@@ -248,7 +279,7 @@ class SyntheticSlantedEdge:
         if self.psf_type == "gaussian":
             radius = int(np.ceil(4 * scale))  # 4σ -> ~99.99% énergie
         elif self.psf_type == "lorentzian":
-            radius = int(np.ceil(10 * scale))  # queue plus lourde
+            radius = int(np.ceil(LORENTZIAN_TRUNCATION * scale))  # queue lourde, tronquée
         elif self.psf_type == "pillbox":
             radius = int(np.ceil(scale)) + 1
         else:
@@ -261,7 +292,8 @@ class SyntheticSlantedEdge:
         if self.psf_type == "gaussian":
             psf = np.exp(-R2 / (2 * scale**2))
         elif self.psf_type == "lorentzian":
-            psf = 1.0 / (1.0 + R2 / scale**2)
+            # Troncature circulaire (et non au carré du noyau) : PSF isotrope.
+            psf = np.where(R2 <= (LORENTZIAN_TRUNCATION * scale) ** 2, 1.0 / (1.0 + R2 / scale**2), 0.0)
         else:  # pillbox
             psf = (np.sqrt(R2) <= scale).astype(float)
 
@@ -455,8 +487,13 @@ class SyntheticSlantedEdge:
         isotrope 2D) :
 
         - Gaussienne : ``MTF(f_over_fe) = exp(-2 π² σ² (f_over_fe · fe)²)``
-        - Lorentzienne (PSF ∝ 1 / (1 + r²/γ²)) :
-          ``MTF(f_over_fe) = exp(-2π γ (f_over_fe · fe))``
+        - Lorentzienne (PSF ∝ 1 / (1 + r²/γ²) pour r ≤ R = 10 γ, nulle
+          au-delà) : transformée de Hankel du profil tronqué,
+          ``MTF(f) = ∫₀ᴿ p(r) J₀(2π f r) r dr / ∫₀ᴿ p(r) r dr``, calculée
+          numériquement. Ce n'est **pas** ``exp(-2π γ f)``, FTM d'une
+          lorentzienne 1D (ou de la PSF 2D ∝ (1 + r²/γ²)^(-3/2)) : la
+          lorentzienne 2D, non intégrable sans troncature, a une FTM qui
+          chute nettement plus vite aux basses fréquences.
         - Porte circulaire (pillbox) de rayon R :
           ``MTF(f_over_fe) = 2 J1(2π R (f_over_fe · fe)) / (2π R (f_over_fe · fe))``
           (fonction de Bessel J1), avec la convention ``MTF(0) = 1``.
@@ -467,7 +504,7 @@ class SyntheticSlantedEdge:
         if self.psf_type == "gaussian":
             mtf = core_mtf.gaussian_mtf(f_absolute, self.sigma_psf)
         elif self.psf_type == "lorentzian":
-            mtf = np.exp(-2 * np.pi * self.sigma_psf * np.abs(f_absolute))
+            mtf = _truncated_lorentzian_mtf(f_absolute, self.sigma_psf)
         else:  # pillbox
             mtf = core_mtf.disk_mtf(f_absolute, self.sigma_psf, signed=True)
 

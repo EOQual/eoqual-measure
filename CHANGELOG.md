@@ -2,6 +2,20 @@
 
 ## Version History
 
+Non publié
+
+:   -   **Correction** : la FTM théorique de la PSF « lorentzienne » de
+        `SyntheticSlantedEdge` était exp(−2πγf), FTM d'une lorentzienne
+        1D, alors que la PSF générée est le profil 2D 1 / (1 + r²/γ²) :
+        la vérité était surestimée (0,208 au lieu de 0,089 à 0,25
+        cycle par pixel, 0,043 au lieu de 0,011 à Nyquist, pour
+        γ = 1 pixel). La vérité est désormais la transformée de Hankel
+        du profil tronqué, calculée numériquement ; la troncature, à
+        10γ (`LORENTZIAN_TRUNCATION`), est circulaire au lieu de suivre
+        le carré du noyau (images lorentziennes très légèrement
+        modifiées). Gaussienne et disque inchangés. Référence technique
+        §9.17 ; test `test_verite_egale_ftm_du_noyau`.
+
 0.8.0 (2026-12-19)
 
 :   -   eoqual-core épinglé sur v0.6.0 (modules rangés en

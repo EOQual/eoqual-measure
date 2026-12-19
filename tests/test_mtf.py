@@ -145,3 +145,25 @@ def test_option_retrait_du_pixel(edge):
     sinc[sinc == 0] = 1e-8
     np.testing.assert_allclose(optique.mtf, systeme.mtf / sinc, rtol=1e-12)
     assert optique.details["remove_pixel_aperture"] and not systeme.details["remove_pixel_aperture"]
+
+
+@pytest.mark.parametrize("psf_type,scale", [("gaussian", 0.8), ("lorentzian", 1.0), ("lorentzian", 0.6)])
+def test_verite_egale_ftm_du_noyau(psf_type, scale):
+    """La FTM théorique est celle du noyau réellement appliqué (TFD du noyau sur-échantillonné).
+
+    Pour la lorentzienne 2D 1/(1 + r²/γ²), tronquée à 10 γ, la FTM n'est pas
+    exp(-2πγf) (lorentzienne 1D) : elle vaut 0,089 à 0,25 cycle/pixel pour
+    γ = 1, contre 0,208. Écart toléré : erreur de discrétisation du noyau
+    (8 sous-pixels par pixel), < 2e-3.
+    """
+    gen = SyntheticSlantedEdge(psf_type=psf_type, sigma_psf=scale, supersample=8, pixel_integration=True)
+    psf = gen.build_psf()
+    n, k, r = 4096, 8, psf.shape[0] // 2
+    grille = np.zeros((n, n))
+    grille[: psf.shape[0], : psf.shape[1]] = psf
+    otf = np.fft.fft2(np.roll(grille, (-r, -r), axis=(0, 1)))[0].real
+    f = np.fft.fftfreq(n, d=1 / k)
+    ponctuel = SyntheticSlantedEdge(psf_type=psf_type, sigma_psf=scale, pixel_integration=False)
+    for fv in (0.05, 0.1, 0.25, 0.5):
+        i = int(np.argmin(np.abs(f - fv)))
+        assert ponctuel.mtf_theoretical(f[i]) == pytest.approx(otf[i], abs=2e-3)

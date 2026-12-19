@@ -276,3 +276,26 @@ supposée connue) : il faut alors L·tan δ ≲ 0,2 pixel pour une erreur sous
 2 % à Nyquist, soit δ ≲ 0,1° sur 128 lignes. La mesure sur pont, qui
 prend une médiane par classe de distance au lieu d'une moyenne, y est
 presque insensible ([§13.5](pont.md#135-sensibilité-à-lerreur-dangle)).
+
+### 9.17 Vérité de la PSF lorentzienne du simulateur
+
+La PSF « lorentzienne » de `SyntheticSlantedEdge` est le profil 2D
+isotrope p(r) = 1 / (1 + r²/γ²), de largeur à mi-hauteur 2γ. Sa FTM
+**n'est pas** exp(−2πγf) : cette forme est celle d'une lorentzienne 1D, ou
+de la PSF 2D p(r) ∝ (1 + r²/γ²)^(−3/2) (noyau de Cauchy 2D). Le profil
+1 / (1 + r²/γ²) n'est d'ailleurs pas intégrable dans le plan (son énergie
+croît comme ln r) : il est tronqué au rayon R = 10γ
+(`LORENTZIAN_TRUNCATION`), avec une troncature circulaire qui garde la
+PSF isotrope.
+
+La FTM théorique est donc la transformée de Hankel du profil tronqué,
+calculée numériquement :
+
+    MTF(f) = ∫₀ᴿ p(r) J₀(2π f r) r dr / ∫₀ᴿ p(r) r dr,
+    ∫₀ᴿ p(r) r dr = (γ²/2) ln(1 + R²/γ²).
+
+Pour γ = 1 pixel, elle vaut 0,089 à 0,25 cycle par pixel et 0,011 à
+Nyquist, contre 0,208 et 0,043 pour exp(−2πγf) : la queue lourde, qui
+porte une grande part de l'énergie loin du centre, fait chuter la FTM dès
+les basses fréquences. Le test `test_verite_egale_ftm_du_noyau` compare
+cette vérité à la TFD du noyau réellement appliqué (écart < 2·10⁻³).

@@ -2,7 +2,7 @@
 
 ## Version History
 
-Non publié
+0.8.1 (2026-12-19)
 
 :   -   **Correction** : la FTM théorique de la PSF « lorentzienne » de
         `SyntheticSlantedEdge` était exp(−2πγf), FTM d'une lorentzienne

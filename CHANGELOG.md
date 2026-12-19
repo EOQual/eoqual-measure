@@ -2,6 +2,14 @@
 
 ## Version History
 
+Non publié
+
+:   -   eoqual-core épinglé sur v0.7.0. `SyntheticPSF` prend ses modes de
+        Zernike (Z4, Z6, Z8, Z11) dans `eoqual.core.optics.pupil.zernike`
+        et son approximation de Maréchal dans
+        `eoqual.core.optics.wavefront.marechal_strehl`. PSF générées
+        identiques au bit près.
+
 0.8.1 (2026-12-19)
 
 :   -   **Correction** : la FTM théorique de la PSF « lorentzienne » de

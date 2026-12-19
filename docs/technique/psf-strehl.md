@@ -42,10 +42,12 @@ la même normalisation, l'écart retombe à ±0.2 %.
 `eoqual.measure.synthetic.SyntheticPSF` : PSF de Fraunhofer d'une pupille
 circulaire portant des aberrations de Zernike connues (défocalisation,
 astigmatisme, coma, sphérique ; vagues rms, normalisation de Noll),
-décalage sous-pixel, bruit de photon, fond, bruit de lecture. Le Strehl
-exact est le rapport des pics de la même simulation avec et sans
-aberration ; il suit l'approximation de Maréchal `exp(-(2πσ)²)` pour
-σ ≲ 0.1 vague.
+décalage sous-pixel, bruit de photon, fond, bruit de lecture. Les termes
+sont les modes de Noll Z4, Z6 (astigmatisme à 0°), Z8 (coma selon x) et
+Z11, calculés par `eoqual.core.optics.pupil.zernike`. Le Strehl exact est
+le rapport des pics de la même simulation avec et sans aberration ; il
+suit l'approximation de Maréchal `exp(-(2πσ)²)`
+(`eoqual.core.optics.wavefront.marechal_strehl`) pour σ ≲ 0.1 vague.
 
 | Cas (4 px par λ/D sauf mention) | Strehl exact | Mesuré | Écart |
 |---|---|---|---|

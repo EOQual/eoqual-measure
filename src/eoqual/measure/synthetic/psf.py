@@ -20,23 +20,26 @@ from dataclasses import dataclass, field
 import numpy as np
 from numpy.typing import NDArray
 
+from eoqual.core.optics.pupil import zernike
+from eoqual.core.optics.wavefront import marechal_strehl, wavefront_to_phase
+
 __all__ = ["ZERNIKE_TERMS", "SyntheticPSF"]
 
 
+#: Indice de Noll de chaque terme d'aberration disponible (Zernike de Noll,
+#: rms unité sur la pupille) : défocalisation Z4, astigmatisme à 0° Z6
+#: (``√6 ρ² cos 2θ``), coma selon x Z8 (``√8 (3ρ³ − 2ρ) cos θ``),
+#: sphérique Z11.
+_NOLL_INDEX = {"defocus": 4, "astigmatism": 6, "coma": 8, "spherical": 11}
+
+#: Termes d'aberration disponibles.
+ZERNIKE_TERMS = tuple(_NOLL_INDEX)
+
+
 def _zernike(name: str, rho: NDArray[np.float64], theta: NDArray[np.float64]) -> NDArray[np.float64]:
-    if name == "defocus":
-        return np.sqrt(3) * (2 * rho**2 - 1)
-    if name == "astigmatism":
-        return np.sqrt(6) * rho**2 * np.cos(2 * theta)
-    if name == "coma":
-        return np.sqrt(8) * (3 * rho**3 - 2 * rho) * np.cos(theta)
-    if name == "spherical":
-        return np.sqrt(5) * (6 * rho**4 - 6 * rho**2 + 1)
-    raise ValueError(f"Terme de Zernike inconnu : {name!r} (disponibles : {', '.join(ZERNIKE_TERMS)}).")
-
-
-#: Termes d'aberration disponibles (Zernike de Noll, rms unité sur la pupille).
-ZERNIKE_TERMS = ("defocus", "astigmatism", "coma", "spherical")
+    if name not in _NOLL_INDEX:
+        raise ValueError(f"Terme de Zernike inconnu : {name!r} (disponibles : {', '.join(ZERNIKE_TERMS)}).")
+    return zernike(_NOLL_INDEX[name], rho, theta)
 
 
 @dataclass
@@ -91,7 +94,7 @@ class SyntheticPSF:
         phase = np.zeros((n, n))
         if with_aberrations:
             for name, coeff in self.aberrations_rms_waves.items():
-                phase += 2 * np.pi * coeff * _zernike(name, rho, theta)
+                phase += wavefront_to_phase(coeff, 1.0) * _zernike(name, rho, theta)
         return np.where(inside, np.exp(1j * phase), 0.0)
 
     def _intensity(self, with_aberrations: bool) -> NDArray[np.float64]:
@@ -136,7 +139,7 @@ class SyntheticPSF:
     @property
     def strehl_marechal(self) -> float:
         """Approximation de Maréchal ``exp(-(2π σ)²)``, valable pour σ ≲ 0.1 vague."""
-        return float(np.exp(-((2 * np.pi * self.wavefront_rms_waves) ** 2)))
+        return float(marechal_strehl(self.wavefront_rms_waves))
 
     def generate(self) -> NDArray[np.float64]:
         """Image de la PSF (photons si ``photons`` est donné, sinon somme 1), fond et bruits inclus."""

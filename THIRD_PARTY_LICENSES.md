@@ -23,7 +23,7 @@ Licences relevées dans les métadonnées des paquets installés
 
 | Paquet | Usage | Licence | Statut |
 |---|---|---|---|
-| eoqual-core | briques numériques communes (`edge`, `bayer`, `detrend`, `tiling`, `psf`, `fourier`) | MIT (même auteur) | 🟢 |
+| eoqual-core | briques numériques communes (`edge`, `bayer`, `detrend`, `tiling`, `psf`, `mtf`, `pupil`, `wavefront`, `fourier`) | MIT (même auteur) | 🟢 |
 | numpy | partout | BSD-3-Clause (+ 0BSD, MIT, Zlib, CC0 pour des composants) | 🟢 |
 | scipy | FFT, DCT, ajustements, filtres | BSD-3-Clause | 🟢 |
 | opencv-python | `cv2.Sobel` (canonicalisation, détecteur PCA) | Apache-2.0 | 🟢 |

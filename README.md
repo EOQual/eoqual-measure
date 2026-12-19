@@ -226,8 +226,10 @@ Principes :
 - **dépendances lourdes en extras** : plotly et pandas ne sont jamais
   importés par le socle ;
 - **briques communes dans eoqual-core** : chaîne ESF → LSF → MTF, motifs
-  de Bayer, détrend, tuiles, PSF (Airy, Strehl, énergie encerclée), et
-  décomposition périodique + lisse (option `perdecomp` du NPS).
+  de Bayer, détrend, tuiles, PSF (Airy, Strehl, énergie encerclée),
+  polynômes de Zernike et approximation de Maréchal (PSF synthétiques),
+  FTM analytiques, et décomposition périodique + lisse (option
+  `perdecomp` du NPS).
 
 ## Périmètre : eoqual-measure et eoqual-metrics
 
